@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banca Digital - Autenticación</title>
+    <link rel="icon" type="image/png" href="../assets/logo-title.ico">
+    <link rel="stylesheet" href="../css/estilos.css">
+    <style>
+        .timer {
+            text-align: center;
+            margin: 10px 0;
+            color: var(--text-color);
+            font-size: 18px;
+            
+        }
+        
+        .code-input {
+            letter-spacing: 8px;
+            font-size: 40px;
+            text-align: center;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            50% { transform: translateX(8px); }
+            75% { transform: translateX(-8px); }
+        }
+
+        .code-input.error {
+            border-color: var(--error-color);
+            animation: shake 0.5s ease-in-out;
+            box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+        }
+
+        .validation-container {
+            min-height: 24px;
+            margin:0;
+        }
+
+        .error-message {
+            text-align: center;
+            color: var(--error-color);
+        }
+        
+        .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+            margin-left: 50px;
+            margin-right: 50px;
+        }
+
+        .button-group button {
+            flex: 1;
+            font-size: large;
+            max-width: 250px;
+            max-height: 50px;
+            justify-content: center;
+            
+        }
+
+        .btn-secondary {
+            background: var(--error-color);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 23px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: var(--error-color);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(108, 117, 125, 0.3);
+        }
+
+        .resend-code {
+            text-align: center;
+            margin: 15px 0;
+            font-size: 18px;
+            color: var(--text-color);
+        }
+
+        .resend-link {
+            font-weight: bold;
+            text-decoration: underline;
+            cursor: pointer;
+            color: var(--text-color);
+            transition: all 0.3s ease;
+        }
+
+        .resend-link:hover {
+            color: var(--secondary-color);
+        }
+
+        .login-body {
+            background: var(--white-sidebar);
+        }
+
+        /*estilos header*/
+        .twoFactorheader {
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            position: fixed; 
+            top: 0;
+            left: 0;
+            background-color: white; 
+            display: flex;     
+            align-items: center;
+            padding: 15px; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1); 
+            z-index: 1000;     
+        }
+
+        .twoFactorheader .logo img {
+            height: 60px;
+        }
+    </style>
+</head>
+
+ <!-- Header -->
+<body class="login-body">
+
+    <header class="header">
+        <div class="logo">
+            <img src="../assets/logo-PDF.png" height="60px" alt="Logo Banca Digital">
+        </div>
+    </header>
+
+    <!-- Botón de configuración -->
+    <button class="config-btn" id="openConfig">
+    <img src="../assets/setting.svg" alt="Configuración">
+    </button>
+
+    <!-- Overlay para el efecto borroso -->
+    <div id="overlay"></div>
+
+    <!-- Panel lateral -->
+    <div class="config-panel" id="configPanel">
+        <div class="config-header">
+            <button id="closeConfig">&times;</button>
+        </div>
+        <div class="config-content">
+
+            <!-- Tema -->
+            <div class="config-section">
+                <h3>Tema</h3>
+                <div class="options">
+                    <button class="option selected" data-theme="light">
+                        <img src="../assets/light.svg" alt="Claro" class="icon">
+                        Claro
+                    </button>
+                    <button class="option" data-theme="dark">
+                        <img src="../assets/dark.svg" alt="Oscuro" class="icon">
+                        Oscuro
+                    </button>
+                    <button class="option" data-theme="system">
+                        <img src="../assets/system.svg" alt="Sistema" class="icon">
+                        Sistema
+                    </button>
+                </div>
+            </div>
+
+            <!-- Idioma -->
+            <div class="config-section">
+                <h3>Idioma</h3>
+                <div class="options">
+                    <button class="option selected" data-lang="es">
+                        <img src="../assets/spanish.svg" alt="Español" class="icon">
+                        Español
+                    </button>
+                    <button class="option" data-lang="en">
+                        <img src="../assets/english.svg" alt="English" class="icon">
+                        English
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="login-container twofactor-container" style="margin-top: 0px; box-shadow: 0 2px 5px rgba(0,0,0,0.1) ;">
+        <div class="login-box">
+            <h1>Factor de seguridad</h1>
+            <p style="text-align: center; margin-bottom: 20px;">
+                Ingrese el código de verificación enviado a sus medios de comunicación.
+            </p>
+            <form id="twoFactorForm" onsubmit="return false;">
+                <div class="code-inputs">
+                    <input type="text" class="code-input" maxlength="1" pattern="[0-9]" inputmode="numeric" autocomplete="off" novalidate>
+                    <input type="text" class="code-input" maxlength="1" pattern="[0-9]" inputmode="numeric" autocomplete="off" novalidate>
+                    <input type="text" class="code-input" maxlength="1" pattern="[0-9]" inputmode="numeric" autocomplete="off" novalidate>
+                    <input type="text" class="code-input" maxlength="1" pattern="[0-9]" inputmode="numeric" autocomplete="off" novalidate>
+                    <input type="text" class="code-input" maxlength="1" pattern="[0-9]" inputmode="numeric" autocomplete="off" novalidate>
+                    <input type="text" class="code-input" maxlength="1" pattern="[0-9]" inputmode="numeric" autocomplete="off" novalidate>
+                </div>
+                <input type="hidden" id="code" name="code">
+                <div class="validation-container">
+                    <div class="error-message" id="errorMessage"></div>
+                </div>
+                <div class="timer" id="timer">
+                    Tiempo restante: <strong>5:00</strong>
+                </div>
+                <div class="resend-code">
+                    ¿No te llegó el código? <span class="resend-link" id="resendCode">Reenviar</span>
+                </div>
+                <div class="button-group">
+                    <button type="button" class="btn-secondary" onclick="window.location.href='../index.html'">Salir</button>
+                    <button type="submit" class="btn-primary">Validar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div class="email-notification">
+        <div class="email-notification-header">
+            <img src="../assets/mail.svg" alt="Email">
+            <div class="email-notification-title">Código de verificación</div>
+        </div>
+        <div class="email-notification-body">
+            Su código de verificación es:
+        </div>
+        <div class="verification-code">
+            <span id="notificationCode">1234</span>
+        </div>
+    </div>
+
+    <script src="../js/twofactor.js"></script>
+    <script src="../js/navigation.js"></script>
+</body>
+</html>

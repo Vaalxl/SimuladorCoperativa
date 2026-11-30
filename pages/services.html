@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banca Digital - Servicios</title>
+    <link rel="icon" type="image/png" href="../assets/logo-title.ico">
+    <link rel="stylesheet" href="../css/estilos.css">
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html"><img alt="Inicio">Posición consolidada</a></li>
+                <li><a href="transfers.html"><img alt="Transferencias">Transferencias</a></li>
+                <li><a href="services-pay.html"><img alt="Pago de servicios">Pago de Servicios</a></li>
+                <li><a href="cards-pay.html"><img alt="Tarjetas">Pago de Tarjetas</a></li>
+                <li><a href="accounts.html"><img alt="Cuentas">Cuentas</a></li>
+                <li><a href="services.html"><img alt="Servicios">Servicios</a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <header class="header">
+                <div class="logo">
+                    <img src="../assets/logo-PDF.png" height="60px" alt="Logo Banca Digital">
+                </div>
+                <div class="user-profile">
+                    <div class="user-avatar">
+                        <span class="user-initials" id="userInitials">JD</span>
+                    </div>
+                    <div class="user-info">
+                        <span class="user-name" id="username">John Doe</span>
+                        <span class="user-role">Cliente</span>
+                    </div>
+                    <button id="logout" class="logout-button">
+                        <img src="../assets/logout.svg" alt="Cerrar Sesión">
+                    </button>
+                </div>
+            </header>
+
+            <style>
+                @media screen and (max-width: 768px) {
+                    /* ===== ESTILOS GENERALES ===== */
+                    .main-content {
+                        margin-left: 0 !important;
+                        width: 100% !important;
+                    }
+
+                    .content-wrapper {
+                        margin: 0 !important;
+                        padding: 0 !important;
+                        border-radius: 0 !important;
+                        width: 100% !important;
+                        grid-template-columns: none !important;
+                        grid-template-rows: none !important;
+                        gap: none !important;
+                    }
+
+                    .services-page {
+                        width: 100% !important;
+                        padding: 0 !important;
+                        margin: 0 !important;
+                    }
+
+                    /* ===== SELECTOR DE SERVICIOS ===== */
+                    .service-type-selector {
+                        display: flex !important;
+                        flex-direction: column !important;
+                        gap: 15px !important;
+                        padding: 10px !important;
+                        width: 100% !important;
+                        margin: 0 !important;
+                    }
+
+                    .service-option {
+                        display: flex !important;
+                        flex-direction: row !important;
+                        width: 100% !important;
+                        padding: 20px !important;
+                        justify-content: flex-start !important;
+                        gap: 15px !important;
+                        background: white !important;
+                        border-radius: 8px !important;
+                    }
+
+                    .service-option .service-icon {
+                        width: 50px !important;
+                        height: 50px !important;
+                        margin-bottom: 0 !important;
+                        flex-shrink: 0 !important;
+                    }
+
+                    .service-option .service-icon img {
+                        width: 35px !important;
+                        height: 35px !important;
+                    }
+
+                    .service-option span {
+                        font-size: 16px !important;
+                        text-align: left !important;
+                        margin: 0 !important;
+                    }
+
+                    /* ===== VISTA DE ESTADO DE CUENTA ===== */
+                    .service-content {
+                        width: 100% !important;
+                        max-width: 100vw !important;
+                        padding: 10px !important;
+                        margin: 0 !important;
+                        box-sizing: border-box !important;
+                        left: 0 !important;
+                        right: 0 !important;
+                    }
+
+                    .service-content h2 {
+                        padding: 0 10px !important;
+                        width: 100% !important;
+                        font-size: 1.4rem !important;
+                    }
+
+                    .service-content .accounts-grid {
+                        width: 100% !important;
+                        max-width: 100% !important;
+                        padding: 0 10px !important;
+                        box-sizing: border-box !important;
+                    }
+
+                    .filter-section {
+                        margin: 15px !important;
+                    }
+
+                    .status-section {
+                        width: 100% !important;
+                        margin: 0 !important;
+                        padding: 10px !important;
+                        box-sizing: border-box !important;
+                        display: flex !important;
+                        flex-direction: column !important;
+                        gap: 10px !important;
+                    }
+
+                    .filter-buttons {
+                        width: 100% !important;
+                        padding: 10px !important;
+                        margin: 0 !important;
+                        box-sizing: border-box !important;
+                        display: flex !important;
+                        gap: 10px !important;
+                    }
+
+                    .accounts-grid {
+                        display: flex !important;
+                        flex-direction: column !important;
+                        gap: 10px !important;
+                        padding: 10px !important;
+                        width: 100% !important;
+                        margin: 0 !important;
+                        box-sizing: border-box !important;
+                    }
+
+                    .account-card {
+                        width: 100% !important;
+                        margin: 0 !important;
+                        padding: 15px !important;
+                        box-sizing: border-box !important;
+                        max-width: 100% !important;
+                        display: flex !important;
+                        flex-direction: row !important;
+                        align-items: stretch !important;
+                        justify-content: space-between !important;
+                        gap: 20px !important;
+                    }
+
+                    .account-card .account-info {
+                        flex: 1 !important;
+                        display: flex !important;
+                        flex-direction: column !important;
+                        gap: 8px !important;
+                        justify-content: center !important;
+                        width: auto !important;
+                        align-items: flex-start !important;
+                    }
+
+                    .account-card .account-info > div {
+                        width: 100% !important;
+                    }
+
+                    .account-card .account-type {
+                        font-size: 1.0rem !important;
+                        margin: 0 !important;
+                        font-weight: 500 !important;
+                        line-height: 1.2 !important;
+                        display: block !important;
+                    }
+
+                    .account-card .account-number {
+                        font-size: 0.7rem !important;
+                        font-weight: 600 !important;
+                        margin: 0 !important;
+                        letter-spacing: 1px !important;
+                        line-height: 1.2 !important;
+                        display: block !important;
+                    }
+
+                    .account-card .balance-column {
+                        display: flex !important;
+                        flex-direction: column !important;
+                        align-items: flex-end !important;
+                        justify-content: center !important;
+                        gap: 5px !important;
+                    }
+
+                    .account-card .balance-label {
+                        font-size: 1.0rem !important;
+                        font-weight: 400 !important;
+                        margin: 0 !important;
+                    }
+
+                    .account-card .account-balance {
+                        font-size: 1.4rem !important;
+                        font-weight: bold !important;
+                        margin: 0 !important;
+                        white-space: nowrap !important;
+                        line-height: 1.2 !important;
+                    }
+
+                    /* ===== VISTA DE PERSONALIZACIÓN DE CUPOS ===== */
+                    /* Estilos para las vistas de servicio */
+                    .service-content {
+                        display: none !important;
+                        width: 100% !important;
+                        max-width: 100vw !important;
+                        position: absolute !important;
+                        visibility: hidden !important;
+                        height: 0 !important;
+                        overflow: hidden !important;
+                    }
+
+                    .service-content.active {
+                        display: block !important;
+                        position: relative !important;
+                        visibility: visible !important;
+                        height: auto !important;
+                        overflow: visible !important;
+                        width: 100% !important;
+                    }
+
+                    #quotaCustomizationView {
+                        padding: 0 10px !important;
+                        margin: 0 !important;
+                    }
+
+                    #quotaCustomizationView h2 {
+                        margin: 10px !important;
+                        font-size: 1.4rem !important;
+                    }
+
+                    #quotaCustomizationView .quota-form {
+                        padding: 10px !important;
+                    }
+
+                    #quotaCustomizationView .quota-columns {
+                        display: flex !important;
+                        flex-direction: column !important;
+                        gap: 20px !important;
+                    }
+
+                    #quotaCustomizationView .quota-column {
+                        width: 100% !important;
+                        margin: 0 !important;
+                        padding: 12px !important;
+                        background: white !important;
+                        border-radius: 8px !important;
+                        box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+                    }
+
+                    #quotaCustomizationView .quota-fields {
+                        display: flex !important;
+                        flex-direction: column !important;
+                        gap: 12px !important;
+                    }
+
+                    #quotaCustomizationView .field-group {
+                        width: 100% !important;
+                    }
+
+                    #quotaCustomizationView .input-wrapper {
+                        display: flex !important;
+                        align-items: center !important;
+                        width: 100% !important;
+                        background: var(--background-color) !important;
+                        border: 1px solid var(--border-color) !important;
+                        border-radius: 8px !important;
+                        margin-top: 5px !important;
+                    }
+
+                    #quotaCustomizationView input {
+                        width: 100% !important;
+                        height: 40px !important;
+                        padding: 8px 8px 8px 25px !important;
+                        font-size: 14px !important;
+                        border: none !important;
+                        background: transparent !important;
+                    }
+
+                    #quotaCustomizationView .currency {
+                        position: absolute !important;
+                        left: 10px !important;
+                        top: 50% !important;
+                        transform: translateY(-50%) !important;
+                        color: #666 !important;
+                        z-index: 1 !important;
+                    }
+
+                    #quotaCustomizationView label {
+                        font-size: 14px !important;
+                        margin-bottom: 5px !important;
+                        display: block !important;
+                    }
+
+                    /* Estilos para la vista de seguridad */
+                    #quotaSecurityView {
+                        display: none !important;
+                        padding: 20px !important;
+                        width: 100% !important;
+                        box-sizing: border-box !important;
+                    }
+
+                    #quotaSecurityView.active {
+                        display: block !important;
+                    }
+
+                    #quotaSecurityView h2 {
+                        font-size: 1.4rem !important;
+                        margin-bottom: 15px !important;
+                    }
+
+                    #quotaSecurityView .security-container {
+                        width: 100% !important;
+                        padding: 20px !important;
+                        background: white !important;
+                        border-radius: 8px !important;
+                        margin-top: 10px !important;
+                        box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+                    }
+
+                    #quotaSecurityView .security-image {
+                        width: 150px !important;
+                        height: auto !important;
+                        margin: 20px auto !important;
+                        display: block !important;
+                    }
+
+                    #quotaSecurityView input {
+                        width: 100% !important;
+                        height: 45px !important;
+                        padding: 10px !important;
+                        font-size: 16px !important;
+                        border: 1px solid #ddd !important;
+                        border-radius: 8px !important;
+                        margin-top: 10px !important;
+                        background: white !important;
+                    }
+
+                    #quotaSecurityView label {
+                        display: block !important;
+                        margin-bottom: 5px !important;
+                        font-size: 14px !important;
+                    }
+
+                    #quotaSecurityView .button-group {
+                        margin-top: 20px !important;
+                        margin-left: 0px !important;
+                        display: flex !important;
+                        flex-direction: row !important;
+                        justify-content: center !important;
+                        gap: 10px !important;
+                        width: 100% !important;
+                        padding: 0 10px !important;
+                    }
+
+                    #quotaSecurityView .button-group button {
+                        flex: 1 !important;
+                        max-width: none !important;
+                        margin: 0 !important;
+                        height: 45px !important;
+                        font-size: 15px !important;
+                        display: flex !important;
+                        align-items: center !important;
+                        justify-content: center !important;
+                        line-height: 1 !important;
+                        padding: 0 !important;
+                    }
+
+                    /* Vista de éxito */
+                    #quotaSuccessView {
+                        padding: 15px !important;
+                        text-align: center !important;
+                        box-sizing: border-box !important;
+                    }
+
+                    #quotaSuccessView .success-icon {
+                        width: 160px !important;
+                        height: 50px !important;
+                        margin: 15px auto !important;
+                    }
+
+                    #quotaSuccessView h2 {
+                        font-size: 1.4rem !important;
+                        margin: 0 !important;
+                    }
+
+                    #quotaSuccessView p {
+                        font-size: 14px !important;
+                        margin: 10px 0 !important;
+                        color: #666 !important;
+                    }
+
+                    #quotaSuccessView .success-quota-box {
+                        width: 115% !important;
+                        margin: 15px 10px !important;
+                        padding: 15px !important;
+                        box-sizing: border-box !important;
+                    }
+
+                    .status-section .account-info {
+                        padding: 0 !important;
+                        gap: 8px !important;
+                    }
+
+                    .status-section .account-name {
+                        font-size: 15px !important;
+                    }
+
+                    .account-number,
+                    .account-type {
+                        font-size: 13px !important;
+                    }
+
+                    .account-balance {
+                        padding: 10px 15px !important;
+                    }
+
+                    .balance-label {
+                        font-size: 13px !important;
+                    }
+
+                    .balance-amount {
+                        font-size: 16px !important;
+                    }
+                }
+
+                .logout-button {
+                    background: none;
+                    border: none;
+                    padding: 8px;
+                    cursor: pointer;
+                    margin-left: 16px;
+                    border-radius: 50%;
+                    transition: background-color 0.3s;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                }
+
+                .logout-button:hover {
+                    background-color: rgba(48, 92, 156, 0.1);
+                }
+
+                .logout-button img {
+                    width: 35px;
+                    height: 35px;
+                    filter: invert(36%) sepia(30%) saturate(2004%) hue-rotate(189deg) brightness(92%) contrast(91%);
+                }
+
+                .content-wrapper {
+                    background: var(--white-sidebar);
+                    border-radius: 12px;
+                    padding: 0px;
+                    margin-top: 20px;
+                    margin-left: 50px;
+                    margin-right: 100px;
+                    /*box-shadow: 0 2px 8px rgba(0,0,0,0.08);*/
+                }
+
+                /* Estilos para botones de servicios */
+                .service-type-selector {
+                    display: flex;
+                    justify-content: left;
+                    gap: 40px;
+                    margin-bottom: 0px;
+                    padding: 0px;
+                    transition: all 0.3s ease;
+                    min-height: fit-content;
+                }
+
+                .service-type-selector.hidden {
+                    opacity: 0;
+                    transform: translateY(-20px);
+                    height: 0;
+                    margin: 0;
+                    padding: 0;
+                    pointer-events: none;
+                    position: absolute;
+                    visibility: hidden;
+                }
+
+                .service-option {
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    border: none;
+                    background-color: white;
+                    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+                    border-radius: 16px;
+                    padding: 25px;
+                    cursor: pointer;
+                    transition: all 0.3s ease;
+                    width: 250px;
+                }
+
+                .service-option .service-icon {
+                    background: white;
+                    width: 80px;
+                    height: 30px;
+                    border-radius: 12px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    margin-bottom: 15px;
+                    transition: all 0.3s ease;
+                }
+
+                .service-option .service-icon img {
+                    width: 50px;
+                    height: 50px;
+                    filter: invert(36%) sepia(16%) saturate(2004%) hue-rotate(189deg) brightness(92%) contrast(91%);
+                }
+
+                .service-option span {
+                    color: var(--text-color);
+                    font-weight: 600;
+                    font-size: 1.2rem;
+                    text-align: center;
+                    transition: all 0.3s ease;
+                }
+
+                .service-option:hover {
+                    transform: translateY(-5px);
+                    box-shadow: 0 5px 15px rgba(48, 92, 156, 0.2);
+                }
+
+                /* Estilos para las vistas de servicios */
+                .service-content {
+                    display: none;
+                    position: absolute;
+                    width: 100%;
+                    height: auto;
+                    left: 0;
+                    top: 0;
+                    background: var(--white-sidebar);
+                    padding: 30px;
+                    padding-top: 0;
+                    border-radius: 12px;
+                    margin-top: 0px;
+                    opacity: 0;
+                    transform: translateY(20px);
+                    transition: all 0.3s ease;
+                    visibility: hidden;
+                }
+
+                .service-content.active {
+                    display: block;
+                    width: auto;
+                    position: relative;
+                    opacity: 1;
+                    transform: translateY(0);
+                    visibility: visible;
+                }
+
+                .service-title {
+                    color: var(--primary-color);
+                    font-size: 1.8rem;
+                    margin-bottom: 30px;
+                    font-weight: 600;
+                    text-align: left;
+                }
+
+                /* Estilos para las tarjetas de cuentas (igual que dashboard) */
+                .accounts-grid {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fill, 180px);
+                    gap: 250px;
+                    margin-bottom: 30px;
+                    justify-content: start;
+                }
+
+                .account-card {
+                    background: white;
+                    padding: 15px;
+                    border-radius: 8px;
+                    border: 2px solid var(--error-color);
+                    box-shadow: 0 2px 5px rgba(220, 53, 69, 0.1);
+                    cursor: pointer;
+                    transition: all 0.2s;
+                    color: var(--error-color);
+                    width: 400px;
+                }
+
+                .account-card .account-balance,
+                .account-card .account-number,
+                .account-card .account-type {
+                    color: var(--error-color);
+                }
+
+                .account-card:hover {
+                    transform: translateY(-5px);
+                    box-shadow: 0 5px 15px rgba(220, 53, 69, 0.2);
+                }
+
+                .account-card.selected {
+                    background: linear-gradient(2deg, var(--primary-color), var(--hover-gradient));
+                    color: white;
+                    border: none;
+                    box-shadow: 0 5px 15px rgba(0, 102, 204, 0.3);
+                }
+
+                .account-card.selected .account-balance,
+                .account-card.selected .account-number,
+                .account-card.selected .account-type {
+                    color: white;
+                }
+
+                .account-type {
+                    font-size: 0.9rem;
+                    margin-bottom: 8px;
+                    font-weight: 500;
+                }
+
+                .account-number {
+                    font-size: 1.1rem;
+                    font-weight: 600;
+                    margin-bottom: 10px;
+                    letter-spacing: 1px;
+                }
+
+                .account-balance {
+                    font-size: 24px;
+                    font-weight: bold;
+                    color: var(--primary-color);
+                    margin: 10px 0;
+                }
+
+                .balance-label {
+                    font-size: 0.85rem;
+                    font-weight: 400;
+                }
+
+                /* Filtro por mes (estilo transactions con mini calendario) */
+                .filter-section {
+                    background: var(--white-sidebar);
+                    padding: 0px;
+                    margin-bottom: 30px;
+                }
+
+                .filter-section .form-group {
+                    margin-bottom: 0;
+                    position: relative;
+                }
+
+                .filter-section .form-group label {
+                    display: block;
+                    margin-bottom: 8px;
+                    color: var(--text-color);
+                    font-weight: 500;
+                }
+
+                .month-display-container {
+                    position: relative;
+                    width: fit-content;
+                }
+
+                .month-display {
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    padding: 8px 12px;
+                    border: 1px solid var(--border-color);
+                    border-radius: 12px;
+                    background: white;
+                    cursor: pointer;
+                    transition: border-color 0.3s ease;
+                    min-width: 150px;
+                }
+
+                .month-display:hover {
+                    border-color: var(--primary-color);
+                }
+
+                .calendar-icon {
+                    color: var(--primary-color);
+                    transition: transform 0.3s ease;
+                }
+
+                .month-display:hover .calendar-icon {
+                    transform: scale(1.1);
+                }
+
+                .mini-calendar {
+                    position: absolute;
+                    top: 100%;
+                    left: 0;
+                    background: white;
+                    border: 1px solid var(--border-color);
+                    border-radius: 8px;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                    z-index: 1000;
+                    min-width: 320px;
+                    margin-top: 5px;
+                }
+
+                .calendar-header {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    padding: 15px;
+                    border-bottom: 1px solid var(--border-color);
+                }
+
+                .calendar-nav {
+                    background: none;
+                    border: none;
+                    font-size: 18px;
+                    cursor: pointer;
+                    color: var(--primary-color);
+                    padding: 5px 10px;
+                    border-radius: 12px;
+                    transition: background-color 0.3s ease;
+                }
+
+                .calendar-nav:hover {
+                    background-color: rgba(48, 92, 156, 0.1);
+                }
+
+                .calendar-nav:disabled {
+                    color: #ccc;
+                    cursor: not-allowed;
+                    opacity: 0.5;
+                }
+
+                .calendar-nav:disabled:hover {
+                    background-color: transparent;
+                }
+
+                .calendar-month {
+                    font-weight: 600;
+                    color: var(--text-color);
+                }
+
+                .calendar-grid {
+                    display: grid;
+                    grid-template-columns: repeat(3, 1fr);
+                    gap: 10px;
+                    padding: 15px;
+                }
+
+                .calendar-month-item {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    padding: 12px 8px;
+                    border-radius: 6px;
+                    cursor: pointer;
+                    font-size: 14px;
+                    font-weight: 500;
+                    transition: all 0.3s ease;
+                    background-color: #f8f9fa;
+                    color: var(--text-color);
+                }
+
+                .calendar-month-item:hover {
+                    background-color: rgba(48, 92, 156, 0.1);
+                    transform: translateY(-2px);
+                }
+
+                .calendar-month-item.selected {
+                    background-color: var(--primary-color);
+                    color: white;
+                    font-weight: 600;
+                }
+
+                .calendar-month-item.current {
+                    border: 2px solid var(--primary-color);
+                    font-weight: 600;
+                }
+
+                .calendar-month-item.disabled {
+                    background-color: #f8f9fa;
+                    color: #ccc;
+                    cursor: not-allowed !important;
+                    opacity: 0.5;
+                }
+
+                .calendar-month-item.disabled:hover {
+                    background-color: #f8f9fa !important;
+                    transform: none !important;
+                }
+
+                /* Estilos formulario de cupos */
+                .quota-form {
+                    width: 100%;
+                    padding: 40px;
+                    padding-left: 90px;
+                    padding-right: 90px;
+                    background-color: white;
+                    box-shadow: 0 5px 15px rgba(48, 92, 156, 0.2);
+                    border-radius: 12px;
+                }
+
+                .quota-columns {
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    gap: 90px;
+                    width: 100%;
+                    margin-bottom: 30px;
+                }
+
+                .quota-column {
+                    background: none;
+                    padding: 0;
+                    margin: 0;
+                }
+
+                .column-title {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 10px;
+                    margin: 0;
+                    font-size: 1.3rem;
+                    font-weight: 600;
+                    color: var(--error-color);
+                    padding-bottom: 15px;
+                }
+
+                .column-title i {
+                    font-size: 1.5rem;
+                }
+
+                .quota-fields {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 20px;
+                }
+
+                .field-group {
+                    margin-bottom: 10px;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 8px;
+                }
+
+                .field-group label {
+                    display: block;
+                    color: var(--text-color);
+                    font-weight: 500;
+                }
+
+                .input-wrapper {
+                    position: relative;
+                    display: flex;
+                    align-items: center;
+                }
+
+                .currency {
+                    position: absolute;
+                    left: 15px;
+                    font-weight: 600;
+                    color: var(--primary-color);
+                    z-index: 1;
+                }
+
+                .field-group input {
+                    width: 100%;
+                    padding: 12px 15px 12px 35px;
+                    border: 2px solid var(--border-color);
+                    border-radius: 12px;
+                    font-size: 1rem;
+                    transition: all 0.3s ease;
+                    background-color: var(--background-color);
+                    color: #495057;
+                    max-height: 55px;
+                }
+
+                .field-group input:hover {
+                    border-color: var(--text-color);
+                }
+
+                .field-group input:focus {
+                    border-color: var(--primary-color);
+                    outline: none;
+                    background-color: #fff;
+                    box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+                }
+
+                /* Estilos para mensajes de error en campos */
+                .field-error {
+                    color: #dc3545 !important;
+                    font-size: 12px !important;
+                    margin-top: 4px !important;
+                    font-weight: 500 !important;
+                    animation: slideDown 0.3s ease;
+                }
+
+                @keyframes slideDown {
+                    from {
+                        opacity: 0;
+                        transform: translateY(-5px);
+                    }
+                    to {
+                        opacity: 1;
+                        transform: translateY(0);
+                    }
+                }
+
+                .field-group input.error {
+                    border-color: #dc3545 !important;
+                    background-color: #fff5f5 !important;
+                }
+
+                /* Mensaje de error general */
+                .quota-error-message {
+                    text-align: center;
+                    color: var(--error-color);
+                    font-weight: 500;
+                    margin: 15px 0;
+                    font-size: 14px;
+                }
+
+                /* Responsive para formulario de cupos */
+                @media (max-width: 768px) {
+                    .quota-columns {
+                        grid-template-columns: 1fr;
+                        gap: 20px;
+                    }
+                    
+                    .quota-column {
+                        padding: 20px;
+                    }
+                    
+                    .column-title {
+                        font-size: 1.2rem;
+                    }
+                }
+
+                /* Estilos botones */
+                .filter-buttons {
+                    display: flex;
+                    gap: 10px;
+                    margin-top: 0px;
+                    justify-content: center;
+                }
+
+                .filter-buttons button {
+                    max-width: 300px;
+                    flex: 1;
+                }
+
+                .btn-danger {
+                    background: var(--error-color);
+                    color: white;
+                    border: none;
+                    padding: 12px 24px;
+                    border-radius: 12px;
+                    font-size: 1.1rem;
+                    font-weight: 600;
+                    cursor: pointer;
+                    transition: all 0.3s ease;
+                }
+
+                .btn-danger:hover {
+                    background: #c82333;
+                    transform: translateY(-2px);
+                }
+
+                .btn-transfer {
+                    width: 100%;
+                    padding: 15px;
+                    background: linear-gradient(45deg, var(--primary-color), #0077e6);
+                    color: white;
+                    border: none;
+                    border-radius: 10px;
+                    font-size: 1.1rem;
+                    font-weight: 600;
+                    cursor: pointer;
+                    transition: all 0.3s ease;
+                    letter-spacing: 1px;
+                    position: relative;
+                    overflow: hidden;
+                }
+
+                .btn-transfer::before {
+                    content: '';
+                    position: absolute;
+                    top: 0;
+                    left: -100%;
+                    width: 100%;
+                    height: 100%;
+                    background: linear-gradient(
+                        90deg,
+                        transparent,
+                        rgba(255, 255, 255, 0.2),
+                        transparent
+                    );
+                    transition: 0.5s;
+                }
+
+                .btn-transfer:hover {
+                    background: linear-gradient(45deg, #0077e6, var(--primary-color));
+                    transform: translateY(-2px);
+                    box-shadow: 0 5px 15px rgba(0, 102, 204, 0.3);
+                }
+
+                .btn-transfer:hover::before {
+                    left: 100%;
+                }
+
+                .btn-transfer:active {
+                    transform: translateY(0);
+                }
+
+                .btn-transfer:disabled {
+                    background: #cccccc;
+                    cursor: not-allowed;
+                    transform: none;
+                    box-shadow: none;
+                }
+
+                /* Estilos para la vista previa del PDF */
+                .pdf-preview-modal {
+                    display: none;
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    background-color: rgba(0,0,0,0.85);
+                    z-index: 1000;
+                }
+
+                .pdf-preview-content {
+                    position: relative;
+                    width: 90%;
+                    height: 90%;
+                    margin: 2% auto;
+                    background: white;
+                    border-radius: 8px;
+                    overflow: hidden;
+                }
+
+                .pdf-preview-close {
+                    position: absolute;
+                    right: 20px;
+                    top: 20px;
+                    color: var(--primary-color);
+                    font-size: 24px;
+                    cursor: pointer;
+                    z-index: 1001;
+                }
+
+                .pdf-preview-iframe {
+                    width: 100%;
+                    height: 100%;
+                    border: none;
+                    background: white;
+                }
+
+                /* Estilos para la vista de seguridad de cupos - idénticos a transfers */
+                #quotaSecurityView .login-box {
+                    background: var(--white-sidebar);
+                    border-radius: 12px;
+                    padding: 30px;
+                    box-shadow: none;
+                    width: 100%;
+                    max-width: 800px;
+                }
+
+                #quotaSecurityView .code-inputs {
+                    display: flex;
+                    gap: 10px;
+                    justify-content: center;
+                    margin: 30px 0;
+                }
+
+                #quotaSecurityView .code-input {
+                    width: 70px;
+                    height: 80px;
+                    border: 2px solid var(--border-color);
+                    background-color: white;
+                    border-radius: 12px;
+                    letter-spacing: 8px;
+                    font-size: 40px;
+                    text-align: center;
+                }
+
+                #quotaSecurityView .code-input:focus {
+                    border-color: var(--primary-color);
+                    box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+                    outline: none;
+                }
+
+                #quotaSecurityView .code-input:hover {
+                    border-color: var(--text-color);
+                }
+
+                @keyframes shake {
+                    0%, 100% { transform: translateX(0); }
+                    25% { transform: translateX(-8px); }
+                    50% { transform: translateX(8px); }
+                    75% { transform: translateX(-8px); }
+                }
+
+                #quotaSecurityView .code-input.error {
+                    border-color: var(--error-color);
+                    animation: shake 0.5s ease-in-out;
+                    box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+                }
+
+                #quotaSecurityView .validation-container {
+                    min-height: 24px;
+                    margin: 0;
+                }
+
+                #quotaSecurityView .error-message {
+                    text-align: center;
+                    color: var(--error-color);
+                    font-size: 16px;
+                    margin-top: 8px;
+                    font-weight: 500;
+                }
+
+                #quotaSecurityView .timer {
+                    text-align: center;
+                    margin: 10px 0;
+                    color: var(--text-color);
+                    font-size: 18px;
+                }
+
+                #quotaSecurityView .resend-code {
+                    text-align: center;
+                    margin: 15px 0;
+                    font-size: 18px;
+                    color: var(--text-color);
+                }
+
+                #quotaSecurityView .resend-link {
+                    font-weight: bold;
+                    text-decoration: underline;
+                    cursor: pointer;
+                    color: var(--text-color);
+                    transition: all 0.3s ease;
+                }
+
+                #quotaSecurityView .resend-link:hover {
+                    color: var(--secondary-color);
+                }
+
+                #quotaSecurityView .button-group {
+                    display: flex;
+                    justify-content: center;
+                    gap: 10px;
+                    margin: 15px 50px;
+                }
+
+                #quotaSecurityView .button-group button {
+                    flex: 1;
+                    font-size: large;
+                    max-width: 250px;
+                    max-height: 50px;
+                    justify-content: center;
+                }
+
+                #quotaSecurityView .btn-secondary {
+                    background: var(--error-color);
+                    color: white;
+                    border: none;
+                    border-radius: 12px;
+                    cursor: pointer;
+                    font-size: 23px;
+                    font-weight: 600;
+                    letter-spacing: 1px;
+                    transition: all 0.3s ease;
+                }
+
+                #quotaSecurityView .btn-secondary:hover {
+                    background: var(--error-color);
+                    transform: translateY(-2px);
+                    box-shadow: 0 4px 8px rgba(108, 117, 125, 0.3);
+                }
+
+                #quotaSecurityView .btn-primary {
+                    background: linear-gradient(45deg, var(--primary-color), #0077e6);
+                    color: white;
+                    border: none;
+                    border-radius: 12px;
+                    cursor: pointer;
+                    font-size: 23px;
+                    font-weight: 600;
+                    letter-spacing: 1px;
+                    transition: all 0.3s ease;
+                }
+
+                #quotaSecurityView .btn-primary:hover {
+                    background: linear-gradient(45deg, #0077e6, var(--primary-color));
+                    transform: translateY(-2px);
+                    box-shadow: 0 4px 8px rgba(0, 102, 204, 0.3);
+                }
+
+                /* Estilos para la notificación de email */
+                .email-notification {
+                    display: none;
+                    position: fixed;
+                    bottom: 40px;
+                    right: 40px;
+                    width: 320px;
+                    background: white;
+                    border-radius: 12px;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+                    z-index: 1000;
+                    animation: slideInNotification 0.5s ease-out;
+                    transform-origin: bottom right;
+                }
+
+                @keyframes slideInNotification {
+                    from { 
+                        opacity: 0;
+                        transform: translateY(20px) scale(0.95);
+                    }
+                    to { 
+                        opacity: 1;
+                        transform: translateY(0) scale(1);
+                    }
+                }
+
+                .email-notification-header {
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    padding: 1px;
+                    border-bottom: 1px solid var(--border-color);
+                }
+
+                .email-notification-header img {
+                    width: 24px;
+                    height: 24px;
+                }
+
+                .email-notification-title {
+                    font-weight: 600;
+                    color: var(--text-color);
+                }
+
+                .email-notification-body {
+                    padding: 1px;
+                    color: #666;
+                }
+
+                .verification-code {
+                    padding: 5px;
+                    font-size: 24px;
+                    font-weight: 600;
+                    color: var(--primary-color);
+                    text-align: center;
+                    letter-spacing: 2px;
+                }
+
+                .success-content {
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    text-align: center;
+                    padding: 20px;
+                }
+
+                .success-quota-box {
+                    background-color: white;
+                    border-radius: 12px;
+                    padding: 25px;
+                    margin: 30px auto;
+                    width: 80%;
+                    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+                }
+
+                .success-subtitle {
+                    color: #666;
+                    font-style: italic;
+                    font-size: 1.1rem;
+                    margin: 10px 0 30px 0;
+                }
+
+                .confirm-title {
+                    color: var(--primary-color);
+                    font-size: 1.8rem;
+                    margin: 20px 0 10px 0;
+                    font-weight: 600;
+                }
+            </style>
+
+            <style>
+                @media screen and (max-width: 768px) {
+                    /* ===== STEPPER - CENTRADO Y REDUCIDO ===== */
+                    .stepper {
+                        width: 50% !important;
+                        max-width: 50% !important;
+                        justify-content: center !important;
+                        justify-self: center !important;
+                        align-items: center !important;
+                        padding: 0 !important;
+                        margin-top: 20px !important;
+                        margin-left: -40px !important;
+                        box-sizing: border-box !important;
+                        transform: scale(0.75) !important;
+                    }
+
+                    .stepper .dot {
+                        margin: 0 4px !important;
+                    }
+
+                    /* ===== BOTONES SIMÉTRICOS ===== */
+                    .service-content {
+                        width: 100% !important;
+                        padding: 0 !important;
+                        margin: 0 !important;
+                        display: flex !important;
+                        flex-direction: column !important;
+                        align-items: stretch !important;
+                    }
+
+                    .service-content .filter-buttons {
+                        width: auto !important;
+                        display: flex !important;
+                        justify-content: center !important;
+                        gap: 10px !important;
+                        padding: 10px !important;
+                        margin: 10px !important;
+                    }
+
+                    .service-content .filter-buttons button {
+                        flex: 1 !important;
+                        padding: 12px 8px !important;
+                        font-size: 15px !important;
+                        height: 45px !important;
+                    }
+                }
+            </style>
+
+            <!-- Botón de configuración -->
+            <button class="config-btn" id="openConfig">
+            <img src="../assets/setting.svg" alt="Configuración">
+            </button>
+
+            <!-- Overlay para el efecto borroso -->
+            <div id="overlay"></div>
+
+            <!-- Panel lateral -->
+            <div class="config-panel" id="configPanel">
+                <div class="config-header">
+                    <button id="closeConfig">&times;</button>
+                </div>
+                <div class="config-content">
+
+                    <!-- Tema -->
+                    <div class="config-section">
+                        <h3>Tema</h3>
+                        <div class="options">
+                            <button class="option selected" data-theme="light">
+                                <img src="../assets/light.svg" alt="Claro" class="icon">
+                                Claro
+                            </button>
+                            <button class="option" data-theme="dark">
+                                <img src="../assets/dark.svg" alt="Oscuro" class="icon">
+                                Oscuro
+                            </button>
+                            <button class="option" data-theme="system">
+                                <img src="../assets/system.svg" alt="Sistema" class="icon">
+                                Sistema
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Idioma -->
+                    <div class="config-section">
+                        <h3>Idioma</h3>
+                        <div class="options">
+                            <button class="option selected" data-lang="es">
+                                <img src="../assets/spanish.svg" alt="Español" class="icon">
+                                Español
+                            </button>
+                            <button class="option" data-lang="en">
+                                <img src="../assets/english.svg" alt="English" class="icon">
+                                English
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="conexion-info">
+                <div id="ultimaConexion">Cargando información de conexión...</div>
+                <div id="dispositivo">Cargando información del dispositivo...</div>
+            </div>
+            
+            <div class="content-wrapper">
+                <div class="services-page" style="position: relative;">
+                    <!-- Selector de tipos de servicio -->
+                    <div class="service-type-selector" id="serviceTypeSelector">
+                        <button class="service-option" data-service="account-statement">
+                            <div class="service-icon">
+                                <img src="../assets/account-st.svg" alt="Estado de cuenta">
+                            </div>
+                            <span>Estado de cuenta</span>
+                        </button>
+                        <button class="service-option" data-service="quota-customization">
+                            <div class="service-icon">
+                                <img src="../assets/quota.svg" alt="Personalización de cupos">
+                            </div>
+                            <span>Personalización de cupos</span>
+                        </button>
+                    </div>
+
+                    <!-- Vista Estado de Cuenta -->
+                    <div class="service-content" id="accountStatementView">
+                        <h2 class="service-title">Estado de cuenta</h2>
+                        
+                        <!-- Tarjetas de cuentas -->
+                        <div class="accounts-grid" id="accountsGrid">
+                            <!-- Las tarjetas se cargarán dinámicamente -->
+                        </div>
+
+                        <!-- Filtro por mes -->
+                        <div class="filter-section">
+                            <div class="form-group">
+                                <label for="monthDisplay">Mes</label>
+                                <div class="month-display-container">
+                                    <div class="month-display" id="monthDisplay">
+                                        <span id="monthText">Julio 2025</span>
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" class="calendar-icon">
+                                            <path d="M19,3H18V1H16V3H8V1H6V3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,4.11 20.1,3 19,3M19,19H5V8H19V19Z"/>
+                                        </svg>
+                                    </div>
+                                    <div class="mini-calendar" id="miniCalendar" style="display: none;">
+                                        <div class="calendar-header">
+                                            <button type="button" class="calendar-nav" id="prevMonth">&lt;</button>
+                                            <span class="calendar-month" id="calendarMonth">Julio 2025</span>
+                                            <button type="button" class="calendar-nav" id="nextMonth">&gt;</button>
+                                        </div>
+                                        <div class="calendar-grid" id="calendarGrid" >
+                                            <!-- Calendar days will be generated here -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Botones de acción -->
+                        <div class="filter-buttons">
+                            <button class="btn-danger" style="flex: 1;" id="backToServices">
+                                Regresar
+                            </button>
+                            <button type="submit" class="btn-transfer" id="downloadAccountStatement">
+                                Descargar
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Stepper -->
+                    <div class="stepper" id="quotaStepper" style="display: none; margin-left: 30px;">
+                        <div class="dot active" id="step1"></div>
+                        <div class="dot" id="step2"></div>
+                        <div class="dot" id="step3"></div>
+                    </div>
+
+                    <!-- Vista Personalización de Cupos -->
+                    <!-- NOTA: Solo los límites DIARIOS son funcionales y se aplican en transferencias -->
+                    <!-- Los límites semanales y mensuales son solo visuales para esta simulación -->
+                    <div class="service-content" id="quotaCustomizationView">
+                        <h2 class="service-title" >Personalización de cupos</h2>
+                        
+                        <form class="quota-form">
+                            <div class="quota-columns">
+                                <!-- Columna Transferencias Internas -->
+                                <div class="quota-column">
+                                    <h3 class="column-title">
+                                        <i class="fas fa-building"></i>
+                                        Transferencias Internas
+                                    </h3>
+                                    <div class="quota-fields">
+                                        <div class="field-group">
+                                            <label for="internal-daily" style="margin-bottom: 0px;" id="internal-daily-label">Monto máximo (DIARIO) - $50,000.00</label>
+                                            <div class="input-wrapper">
+                                                <span class="currency">$</span>
+                                                <input type="text" id="internal-daily" name="internal-daily" 
+                                                       placeholder="0.00" value="50000.00">
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="field-group">
+                                            <label for="internal-weekly" style="margin-bottom: 0px;" id="internal-weekly-label">Monto máximo (SEMANAL) - $300,000.00</label>
+                                            <div class="input-wrapper">
+                                                <span class="currency">$</span>
+                                                <input type="text" id="internal-weekly" name="internal-weekly" 
+                                                       placeholder="0.00" value="300000.00">
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="field-group">
+                                            <label for="internal-monthly" style="margin-bottom: 0px;" id="internal-monthly-label">Monto máximo (MENSUAL) - $1,000,000.00</label>
+                                            <div class="input-wrapper">
+                                                <span class="currency">$</span>
+                                                <input type="text" id="internal-monthly" name="internal-monthly" 
+                                                       placeholder="0.00" value="1000000.00">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Columna Transferencias Externas -->
+                                <div class="quota-column">
+                                    <h3 class="column-title">
+                                        <i class="fas fa-university"></i>
+                                        Transferencias Externas
+                                    </h3>
+                                    <div class="quota-fields">
+                                        <div class="field-group">
+                                            <label for="external-daily" style="margin-bottom: 0px;" id="external-daily-label">Monto máximo (DIARIO) - $25,000.00</label>
+                                            <div class="input-wrapper">
+                                                <span class="currency">$</span>
+                                                <input type="text" id="external-daily" name="external-daily" 
+                                                       placeholder="0.00" value="25000.00">
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="field-group">
+                                            <label for="external-weekly" style="margin-bottom: 0px;" id="external-weekly-label">Monto máximo (SEMANAL) - $150,000.00</label>
+                                            <div class="input-wrapper">
+                                                <span class="currency">$</span>
+                                                <input type="text" id="external-weekly" name="external-weekly" 
+                                                       placeholder="0.00" value="150000.00">
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="field-group">
+                                            <label for="external-monthly" style="margin-bottom: 0px;" id="external-monthly-label">Monto máximo (MENSUAL) - $500,000.00</label>
+                                            <div class="input-wrapper">
+                                                <span class="currency">$</span>
+                                                <input type="text" id="external-monthly" name="external-monthly" 
+                                                       placeholder="0.00" value="500000.00">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Mensaje de error general -->
+                            <div class="quota-error-message" id="quotaErrorMessage" style="display: none;">
+                                Los montos deben seguir el orden: Diario ≤ Semanal ≤ Mensual
+                            </div>
+
+                            <div class="filter-buttons">
+                                <button type="button" class="btn-danger" style="flex: 1;" onclick="goBackToServices()">
+                                    Regresar
+                                </button>
+                                <button type="submit" class="btn-transfer">
+                                    Confirmar
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Vista de Seguridad - Personalización de Cupos -->
+                    <div class="service-content" id="quotaSecurityView">
+                        <h2 style="text-align: left; margin-bottom: 0px; color: var(--primary-color); font-weight: 600;">Personalización de cupos</h2>
+                        
+                        <div class="login-box" style="justify-self: center;">
+                            <h1>Factor de seguridad</h1>
+                            <p style="text-align: center; margin-bottom: 20px;">
+                                Ingrese el código de verificación enviado a sus medios de comunicación.
+                            </p>
+                            <form id="quotaSecurityForm">
+                                <div class="code-inputs">
+                                    <input type="text" class="code-input" maxlength="1" pattern="[0-9]" inputmode="numeric" autocomplete="off" novalidate>
+                                    <input type="text" class="code-input" maxlength="1" pattern="[0-9]" inputmode="numeric" autocomplete="off" novalidate>
+                                    <input type="text" class="code-input" maxlength="1" pattern="[0-9]" inputmode="numeric" autocomplete="off" novalidate>
+                                    <input type="text" class="code-input" maxlength="1" pattern="[0-9]" inputmode="numeric" autocomplete="off" novalidate>
+                                    <input type="text" class="code-input" maxlength="1" pattern="[0-9]" inputmode="numeric" autocomplete="off" novalidate>
+                                    <input type="text" class="code-input" maxlength="1" pattern="[0-9]" inputmode="numeric" autocomplete="off" novalidate>
+                                </div>
+                                <input type="hidden" id="verificationCode">
+                                <div class="validation-container">
+                                    <div class="error-message" id="quotaSecurityErrorMessage"></div>
+                                </div>
+                                <div class="timer" id="quotaSecurityTimer">
+                                    Tiempo restante: <strong>5:00</strong>
+                                </div>
+                                <div class="resend-code">
+                                    ¿No te llegó el código? <span class="resend-link" id="resendQuotaSecurityCode">Reenviar</span>
+                                </div>
+                                <div class="button-group">
+                                    <button type="button" class="btn-secondary" id="cancelQuotaSecurity">Salir</button>
+                                    <button type="submit" class="btn-primary" id="confirmQuotaSecurity">Validar</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Vista de Éxito - Personalización de Cupos -->
+                    <div class="service-content" id="quotaSuccessView">
+                        <h2 class="service-title">Personalización de cupos</h2>
+                        
+                        <div class="success-content">
+                            <img src="../assets/logo-PDF.png" class="success-icon" alt="Success" style="width: 300px; height: 80px; margin-bottom: 20px;">
+                            <h2 class="confirm-title">¡Cupos actualizados exitosamente!</h2>
+                            <p class="success-subtitle">Los nuevos límites han sido aplicados</p>
+                            
+                            <div class="success-quota-box">
+                                <div class="quota-columns">
+                                    <!-- Columna Transferencias Internas -->
+                                    <div class="quota-column">
+                                        <h3 class="column-title">
+                                            <i class="fas fa-building"></i>
+                                            Transferencias Internas
+                                        </h3>
+                                        <div class="quota-fields">
+                                            <div class="field-group">
+                                                <label id="success-internal-daily-label">Monto máximo (DIARIO) - $0.00</label>
+                                            </div>
+                                            
+                                            <div class="field-group">
+                                                <label id="success-internal-weekly-label">Monto máximo (SEMANAL) - $0.00</label>
+                                            </div>
+                                            
+                                            <div class="field-group">
+                                                <label id="success-internal-monthly-label">Monto máximo (MENSUAL) - $0.00</label>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Columna Transferencias Externas -->
+                                    <div class="quota-column">
+                                        <h3 class="column-title">
+                                            <i class="fas fa-university"></i>
+                                            Transferencias Externas
+                                        </h3>
+                                        <div class="quota-fields">
+                                            <div class="field-group">
+                                                <label id="success-external-daily-label">Monto máximo (DIARIO) - $0.00</label>
+                                            </div>
+                                            
+                                            <div class="field-group">
+                                                <label id="success-external-weekly-label">Monto máximo (SEMANAL) - $0.00</label>
+                                            </div>
+                                            
+                                            <div class="field-group">
+                                                <label id="success-external-monthly-label">Monto máximo (MENSUAL) - $0.00</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="filter-buttons" style="justify-content: center;">
+                                <button type="button" class="btn-danger" style="width: 600px;" id="quotaSuccessReturn">
+                                    Finalizar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para vista previa del PDF -->
+    <div id="pdfPreviewModal" class="pdf-preview-modal">
+        <span class="pdf-preview-close" title="Cerrar">&times;</span>
+        <div class="pdf-preview-content">
+            <iframe id="pdfPreviewFrame" class="pdf-preview-iframe" title="Vista previa del PDF"></iframe>
+        </div>
+    </div>
+
+    <!-- Notificación de email -->
+    <div class="email-notification">
+        <div class="email-notification-header">
+            <img src="../assets/mail.svg" alt="Email">
+            <div class="email-notification-title">Código de verificación</div>
+        </div>
+        <div class="email-notification-body">
+            Su código de verificación es:
+        </div>
+        <div class="verification-code">
+            <span id="notificationCode"></span>
+        </div>
+    </div>
+
+    <script src="../js/navigation.js"></script>
+    <script src="../js/mobile-menu.js"></script>
+    <script src="../js/dashboard.js"></script>
+    <!-- Librerías para generar PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <script src="../js/services.js"></script>
+</body>
+</html>

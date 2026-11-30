@@ -1,0 +1,2368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banca Digital - Pago de Tarjetas</title>
+    <link rel="icon" type="image/png" href="../assets/logo-title.ico">
+    <link rel="stylesheet" href="../css/estilos.css">
+    
+    <style>
+        @media screen and (max-width: 768px) {
+            /* ===== ESTILOS GENERALES ===== */
+            .content-wrapper {
+                display: block !important;
+                width: 100% !important;
+                padding: 10px !important;
+                margin: 0 !important;
+                margin-left: 0 !important;
+                margin-right: 0 !important;
+                box-sizing: border-box !important;
+            }
+
+            /* ===== VISTA PRINCIPAL ===== */
+            .cards-pay-container {
+                width: 100% !important;
+                padding: 0 !important;
+            }
+
+            .cards-pay-title {
+                font-size: 18px !important;
+                font-weight: 600 !important;
+                margin-bottom: 15px !important;
+            }
+
+            .cards-pay-content {
+                padding: 15px !important;
+            }
+
+            /* Cuadro informativo de no tarjetas */
+            .no-cards-info {
+                padding: 8px !important;
+                font-size: 14px !important;
+                margin-bottom: 15px !important;
+            }
+
+            .no-cards-info-icon {
+                width: 35px !important;
+                height: 35px !important;
+                margin-right: 12px !important;
+            }
+
+            .no-cards-info-icon img {
+                width: 22px !important;
+                height: 22px !important;
+            }
+
+            .no-cards-info-text {
+                font-size: 14px !important;
+            }
+
+            .add-card-btn {
+                padding: 10px 20px !important;
+                font-size: 15px !important;
+                height: 45px !important;
+            }
+
+            /* Búsqueda y campo de búsqueda */
+            .search-section {
+                margin-bottom: 15px !important;
+            }
+
+            .form-group {
+                margin-bottom: 10px !important;
+            }
+
+            .form-group label {
+                font-size: 14px !important;
+                margin-bottom: 5px !important;
+            }
+
+            .form-group input {
+                padding: 4px 5px !important;
+                font-size: 14px !important;
+                height: 39px !important;
+            }
+
+            .toggle-visibility-btn {
+                padding: 4px !important;
+            }
+
+            .toggle-visibility-btn img {
+                width: 28px !important;
+                height: 28px !important;
+            }
+
+            .add-card-link {
+                font-size: 14px !important;
+            }
+
+            /* Grid de tarjetas */
+            .cards-grid {
+                grid-template-columns: 1fr !important;
+                gap: 15px !important;
+            }
+
+            .credit-card {
+                padding: 20px !important;
+                min-height: 180px !important;
+            }
+
+            .card-bank {
+                font-size: 1rem !important;
+            }
+
+            .card-number {
+                font-size: 1.1rem !important;
+                letter-spacing: 2px !important;
+            }
+
+            .card-holder-name {
+                font-size: 0.9rem !important;
+            }
+
+            /* ===== VISTA DE FORMULARIO ===== */
+            #cardPaymentFormView {
+                width: 100% !important;
+                padding: 10px !important;
+                margin: 0 !important;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr !important;
+                gap: 10px !important;
+            }
+
+            .form-group select,
+            .form-group input {
+                width: 100% !important;
+                padding: 4px 5px !important;
+                font-size: 14px !important;
+                height: 39px !important;
+                box-sizing: border-box !important;
+            }
+
+            .form-group textarea {
+                width: 100% !important;
+                padding: 4px 5px !important;
+                font-size: 14px !important;
+                height: 39px !important;
+                min-height: 39px !important;
+                max-height: 39px !important;
+                box-sizing: border-box !important;
+                resize: none !important;
+            }
+
+            .link-register {
+                font-size: 14px !important;
+            }
+
+            #wordCount {
+                font-size: 11px !important;
+            }
+
+            .filter-buttons {
+                flex-direction: row !important;
+                gap: 10px !important;
+                margin-top: 15px !important;
+            }
+
+            .filter-buttons button {
+                flex: 1 1 0 !important;
+                max-width: none !important;
+                padding: 12px 8px !important;
+                font-size: 15px !important;
+                height: 45px !important;
+                box-sizing: border-box !important;
+            }
+
+            .btn-transfer {
+                padding: 12px 8px !important;
+                font-size: 15px !important;
+                height: 45px !important;
+            }
+
+            /* ===== VISTA DE CONFIRMACIÓN ===== */
+            #confirmationOverlay {
+                width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            .confirmation-content {
+                padding-left: 10px !important;
+                padding-right: 10px !important;
+                padding-top: 10px !important;
+                padding-bottom: 10px !important;
+            }
+
+            .confirmation-subtitle {
+                font-size: 18px !important;
+                margin: 10px 0 !important;
+            }
+
+            .confirmation-text {
+                font-size: 13px !important;
+                margin-bottom: 15px !important;
+            }
+
+            .confirmation-row {
+                margin-bottom: 15px !important;
+            }
+
+            .amount-row .confirmation-box {
+                width: 100% !important;
+            }
+
+            .amount-display {
+                font-size: 2rem !important;
+            }
+
+            .accounts-row {
+                flex-direction: column !important;
+                gap: 10px !important;
+            }
+
+            .arrow-icon {
+                transform: rotate(90deg) !important;
+            }
+
+            .arrow-icon img {
+                width: 40px !important;
+                height: 40px !important;
+            }
+
+            .confirmation-box {
+                padding: 10px !important;
+                width: 100% !important;
+            }
+
+            .confirmation-box h4 {
+                font-size: 14px !important;
+                margin-bottom: 10px !important;
+            }
+
+            .account-info-container {
+                gap: 10px !important;
+            }
+
+            .account-avatar {
+                width: 40px !important;
+                height: 40px !important;
+            }
+
+            .account-initials {
+                font-size: 1rem !important;
+            }
+
+            .account-name {
+                font-size: 14px !important;
+            }
+
+            .account-type,
+            .account-number {
+                font-size: 13px !important;
+            }
+
+            .transfer-details .detail-item {
+                flex-direction: column !important;
+                align-items: flex-start !important;
+                gap: 5px !important;
+                margin-bottom: 8px !important;
+                margin-top: 8px !important;
+            }
+
+            .transfer-details .detail-item .label {
+                font-size: 13px !important;
+            }
+
+            .transfer-details .detail-item .value {
+                font-size: 14px !important;
+            }
+
+            .confirmation-buttons {
+                flex-direction: row !important;
+                gap: 10px !important;
+                margin-top: 20px !important;
+            }
+
+            .confirmation-buttons button {
+                flex: 1 1 0 !important;
+                padding: 12px 8px !important;
+                font-size: 15px !important;
+                height: 45px !important;
+            }
+
+            /* ===== VISTA DE SEGURIDAD ===== */
+            #securityOverlay {
+                width: 100% !important;
+                padding: 10px !important;
+                margin: 0 !important;
+            }
+
+            #securityOverlay h1 {
+                font-size: 18px !important;
+                font-weight: 600 !important;
+            }
+
+            #securityOverlay .login-box {
+                width: 100% !important;
+                max-width: 100% !important;
+                padding: 15px !important;
+                box-sizing: border-box !important;
+            }
+
+            #securityOverlay .code-inputs {
+                gap: 5px !important;
+                margin: 20px 0 !important;
+            }
+
+            #securityOverlay .code-input {
+                width: 45px !important;
+                height: 50px !important;
+                font-size: 24px !important;
+            }
+
+            #securityOverlay .timer {
+                font-size: 17px !important; 
+            }
+
+            #securityOverlay .resend-code {
+                font-size: 14px !important;
+            }
+
+            #securityOverlay .button-group {
+                display: flex !important;
+                flex-direction: row !important;
+                justify-content: space-between !important;
+                gap: 10px !important;
+                margin: 15px 0 !important;
+                padding: 0 !important;
+            }
+
+            #securityOverlay .button-group button {
+                flex: 1 1 0 !important;
+                max-width: none !important;
+                padding: 12px 8px !important;
+                font-size: 15px !important;
+                height: 45px !important;
+                box-sizing: border-box !important;
+            }
+
+            /* ===== VISTA DE ÉXITO ===== */
+            #successSection {
+                width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            #successSection .confirmation-content {
+                padding: 10px !important;
+            }
+
+            #successSection .transfer-title {
+                font-size: 18px !important;
+                margin-bottom: 15px !important;
+            }
+
+            /* ===== MODALES ===== */
+            .modal {
+                padding: 10px !important;
+            }
+
+            .confirmation-modal {
+                width: calc(100% - 20px) !important;
+                max-width: calc(100% - 20px) !important;
+                padding: 20px !important;
+            }
+
+            .confirmation-modal h2 {
+                font-size: 18px !important;
+                margin-bottom: 15px !important;
+            }
+
+            .transfer-summary {
+                padding: 15px !important;
+            }
+
+            .summary-item {
+                margin-bottom: 10px !important;
+                padding-bottom: 8px !important;
+            }
+
+            .summary-item .label {
+                font-size: 13px !important;
+            }
+
+            .summary-item .value {
+                font-size: 14px !important;
+            }
+
+            .amount-highlight .value {
+                font-size: 1.3rem !important;
+            }
+
+            /* Modal de cuota excedida */
+            .quota-modal-content {
+                width: calc(100% - 20px) !important;
+                max-width: calc(100% - 20px) !important;
+                padding: 15px !important;
+            }
+
+            .quota-icon-container {
+                width: 60px !important;
+                height: 60px !important;
+                margin-bottom: 15px !important;
+            }
+
+            .quota-icon-container img {
+                width: 32px !important;
+                height: 32px !important;
+            }
+
+            .quota-error-text {
+                font-size: 1.1rem !important;
+                margin-bottom: 10px !important;
+            }
+
+            .quota-available-text {
+                font-size: 14px !important;
+                margin-bottom: 20px !important;
+            }
+
+            /* Modal de confirmación de salida */
+            .exit-modal-content {
+                width: calc(100% - 20px) !important;
+                max-width: calc(100% - 20px) !important;
+                padding: 20px !important;
+            }
+
+            .exit-modal-content .icon-container {
+                width: 60px !important;
+                height: 60px !important;
+                margin-bottom: 15px !important;
+            }
+
+            .exit-modal-content .icon-container img {
+                width: 45px !important;
+                height: 45px !important;
+            }
+
+            .exit-modal-content .warning-text {
+                font-size: 1.2rem !important;
+            }
+
+            .exit-modal-content .info-text {
+                font-size: 14px !important;
+            }
+
+            .exit-modal-content .button-group {
+                flex-direction: row !important;
+                margin-left: 0 !important;
+                margin-right: 0 !important;
+                gap: 10px !important;
+            }
+
+            .exit-modal-content .btn-secondary,
+            .exit-modal-content .btn-primary {
+                flex: 1 1 0 !important;
+                padding: 12px 8px !important;
+                font-size: 15px !important;
+                height: 45px !important;
+            }
+
+            /* Notificación de email */
+            .email-notification {
+                width: 200px !important;
+                right: 20px !important;
+                bottom: 20px !important;
+            }
+
+            .email-notification-header {
+                padding: 6px !important;
+            }
+
+            .email-notification-header img {
+                width: 13px !important;
+                height: 13px !important;
+            }
+
+            .email-notification-title {
+                font-size: 11px !important;
+            }
+
+            .email-notification-body {
+                padding: 6px !important;
+                font-size: 10px !important;
+            }
+
+            .verification-code {
+                font-size: 13px !important;
+                padding: 6px !important;
+            }
+
+            /* Mensaje de error de cuota */
+            .quota-error-message {
+                font-size: 13px !important;
+            }
+
+            /* Información de transferencia externa */
+            .external-transfer-info {
+                font-size: 13px !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html"><img alt="Inicio">Posición consolidada</a></li>
+                <li><a href="transfers.html"><img alt="Transferencias">Transferencias</a></li>
+                <li><a href="services-pay.html"><img alt="Pago de servicios">Pago de Servicios</a></li>
+                <li><a href="cards-pay.html"><img alt="Tarjetas">Pago de Tarjetas</a></li>
+                <li><a href="accounts.html"><img alt="Cuentas">Cuentas</a></li>
+                <li><a href="services.html"><img alt="Servicios">Servicios</a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <header class="header">
+                <div class="logo">
+                    <img src="../assets/logo-PDF.png" height="60px" alt="Logo Banca Digital">
+                </div>
+                <div class="user-profile">
+                    <div class="user-avatar">
+                        <span class="user-initials" id="userInitials">JD</span>
+                    </div>
+                    <div class="user-info">
+                        <span class="user-name" id="username">John Doe</span>
+                        <span class="user-role">Cliente</span>
+                    </div>
+                    <button id="logout" class="logout-button">
+                        <img src="../assets/logout.svg" alt="Cerrar Sesión">
+                    </button>
+                </div>
+            </header>
+
+            <style>
+                .logout-button {
+                    background: none;
+                    border: none;
+                    padding: 8px;
+                    cursor: pointer;
+                    margin-left: 16px;
+                    border-radius: 50%;
+                    transition: background-color 0.3s;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                }
+
+                .logout-button:hover {
+                    background-color: rgba(48, 92, 156, 0.1);
+                }
+
+                .logout-button img {
+                    width: 35px;
+                    height: 35px;
+                    filter: invert(36%) sepia(30%) saturate(2004%) hue-rotate(189deg) brightness(92%) contrast(91%);
+                }
+
+            </style>
+
+            <!-- Botón de configuración -->
+            <button class="config-btn" id="openConfig">
+            <img src="../assets/setting.svg" alt="Configuración">
+            </button>
+
+            <!-- Overlay para el efecto borroso -->
+            <div id="overlay"></div>
+
+            <!-- Panel lateral -->
+            <div class="config-panel" id="configPanel">
+                <div class="config-header">
+                    <button id="closeConfig">&times;</button>
+                </div>
+                <div class="config-content">
+
+                    <!-- Tema -->
+                    <div class="config-section">
+                        <h3>Tema</h3>
+                        <div class="options">
+                            <button class="option selected" data-theme="light">
+                                <img src="../assets/light.svg" alt="Claro" class="icon">
+                                Claro
+                            </button>
+                            <button class="option" data-theme="dark">
+                                <img src="../assets/dark.svg" alt="Oscuro" class="icon">
+                                Oscuro
+                            </button>
+                            <button class="option" data-theme="system">
+                                <img src="../assets/system.svg" alt="Sistema" class="icon">
+                                Sistema
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Idioma -->
+                    <div class="config-section">
+                        <h3>Idioma</h3>
+                        <div class="options">
+                            <button class="option selected" data-lang="es">
+                                <img src="../assets/spanish.svg" alt="Español" class="icon">
+                                Español
+                            </button>
+                            <button class="option" data-lang="en">
+                                <img src="../assets/english.svg" alt="English" class="icon">
+                                English
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="conexion-info">
+                <div id="ultimaConexion">Cargando información de conexión...</div>
+                <div id="dispositivo">Cargando información del dispositivo...</div>
+            </div>
+            
+            <style>
+                .content-wrapper {
+                    background: var(--white-sidebar);
+                    border-radius: 12px;
+                    padding: 20px;
+                    padding-top: 0;
+                    padding-bottom: 0;
+                    margin-top: 0px;
+                    margin-left: 100px;
+                    margin-right: 100px;
+                }
+
+                /* Estilos específicos para cards-pay */
+                .cards-pay-container {
+                    padding: 0px;
+                    width: 100%;
+                }
+
+                .cards-pay-title {
+                    font-size: 2rem;
+                    font-weight: 600;
+                    color: var(--primary-color, #305c9c);
+                    margin-bottom: 30px;
+                    text-align: left;
+                }
+
+                .cards-pay-content {
+                    background-color: white;
+                    border-radius: 12px;
+                    padding: 40px;
+                    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+                    border: 1px solid #e2e8f0;
+                }
+
+                .no-cards-info {
+                    display: flex;
+                    align-items: center;
+                    background-color: #e8f4fd;
+                    border: 1px solid #b3d9f2;
+                    border-radius: 8px;
+                    padding: 10px;
+                    margin-bottom: 30px;
+                    font-size: 1rem;
+                    color: #2c5282;
+                    animation: slideDown 0.3s ease-out;
+                    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+                }
+
+                @keyframes slideDown {
+                    from {
+                        opacity: 0;
+                        transform: translateY(-10px);
+                    }
+                    to {
+                        opacity: 1;
+                        transform: translateY(0);
+                    }
+                }
+
+                .no-cards-info-icon {
+                    width: 44px;
+                    height: 44px;
+                    background-color: #4299e1;
+                    border-radius: 50%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    margin-right: 16px;
+                    flex-shrink: 0;
+                }
+
+                .no-cards-info-icon img {
+                    width: 28px;
+                    height: 28px;
+                    filter: brightness(0) invert(1);
+                }
+
+                .no-cards-info-text {
+                    font-weight: 500;
+                    color: #2d3748;
+                    font-size: 1.1rem;
+                }
+
+                .add-card-btn {
+                    width: fit-content !important;
+                    margin: 0 auto;
+                    padding: 12px 30px;
+                    font-size: 1rem;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 10px;
+                }
+
+                /* Estilos para la nueva estructura con tabs */
+                .cards-view {
+                    width: 100%;
+                }
+
+                .search-section {
+                    margin-bottom: 25px;
+                }
+
+                /* Estilos de form-group consistentes con otras páginas */
+                .form-group {
+                    margin-bottom: 5px;
+                }
+
+                .form-group label {
+                    display: block;
+                    margin-bottom: 8px;
+                    color: var(--text-color);
+                    font-weight: 500;
+                    font-size: 1rem;
+                }
+
+                .form-group input {
+                    width: 100%;
+                    padding: 12px 15px;
+                    border: 2px solid var(--border-color);
+                    border-radius: 12px;
+                    font-size: 1rem;
+                    transition: all 0.3s ease;
+                    background-color: var(--background-color);
+                    color: #495057;
+                    box-sizing: border-box;
+                }
+
+                .form-group input:hover {
+                    border-color: var(--text-color);
+                }
+
+                .form-group input:focus {
+                    border-color: var(--primary-color);
+                    outline: none;
+                    background-color: #fff;
+                    box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+                }
+
+                .form-group input[type="password"] {
+                    font-family: 'Courier New', monospace;
+                    letter-spacing: 2px;
+                }
+
+                .toggle-visibility-btn {
+                    transition: all 0.3s ease;
+                    flex-shrink: 0;
+                }
+
+                .toggle-visibility-btn:hover {
+                    background-color: rgba(48, 92, 156, 0.1);
+                }
+
+                .toggle-visibility-btn:hover img {
+                    opacity: 1 !important;
+                }
+
+                .add-card-link {
+                    color: var(--primary-color);
+                    text-decoration: none;
+                    font-weight: 500;
+                    font-size: 1rem;
+                    transition: color 0.3s ease;
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 8px;
+                }
+
+                .add-card-link:hover {
+                    color: #4299e1;
+                }
+                .cards-grid {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+                    gap: 20px;
+                }
+
+                .credit-card {
+                    background: linear-gradient(135deg, #374151 0%, #6b7280 50%, #9ca3af 100%);
+                    border-radius: 16px;
+                    padding: 24px;
+                    color: white;
+                    position: relative;
+                    overflow: hidden;
+                    cursor: pointer;
+                    transition: all 0.3s ease;
+                    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+                    min-height: 200px;
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: space-between;
+                }
+
+                .credit-card:hover {
+                    transform: translateY(-8px) scale(1.02);
+                    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+                }
+
+                .card-decoration-1 {
+                    position: absolute;
+                    top: -20px;
+                    right: -20px;
+                    width: 100px;
+                    height: 100px;
+                    background: rgba(255, 255, 255, 0.1);
+                    border-radius: 50%;
+                }
+
+                .card-decoration-2 {
+                    position: absolute;
+                    bottom: -30px;
+                    left: -30px;
+                    width: 120px;
+                    height: 120px;
+                    background: rgba(255, 255, 255, 0.05);
+                    border-radius: 50%;
+                }
+
+                .card-bank {
+                    font-size: 1.1rem;
+                    font-weight: 700;
+                    text-transform: uppercase;
+                    letter-spacing: 1px;
+                }
+
+                .card-type-badge {
+                    width: 40px;
+                    height: 25px;
+                    background: rgba(255, 255, 255, 0.2);
+                    border-radius: 4px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 0.7rem;
+                    font-weight: bold;
+                }
+
+                .card-number {
+                    font-family: 'Courier New', monospace;
+                    font-size: 1.3rem;
+                    font-weight: 600;
+                    letter-spacing: 3px;
+                    margin-bottom: 25px;
+                    position: relative;
+                    z-index: 2;
+                }
+
+                .card-holder-label {
+                    font-size: 0.7rem;
+                    opacity: 0.8;
+                    margin-bottom: 2px;
+                    text-transform: uppercase;
+                    letter-spacing: 0.5px;
+                }
+
+                .card-holder-name {
+                    font-size: 1rem;
+                    font-weight: 600;
+                    text-transform: uppercase;
+                }
+
+                .card-visa-badge {
+                    width: 50px;
+                    height: 30px;
+                    background: rgba(255, 255, 255, 0.2);
+                    border-radius: 6px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 0.8rem;
+                    font-weight: bold;
+                }
+
+            .confirmation-overlay {
+                display: none;
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: var(--white-sidebar);
+                z-index: 2;
+                animation: slideIn 0.3s ease;
+            }
+
+            @keyframes slideIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(20px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .confirmation-content {
+                padding-left: 100px;
+                padding-right: 100px;
+                height: 100%;
+                background-color: var(--white-sidebar);
+                overflow-y: auto;
+            }
+
+            .confirmation-subtitle {
+                color: var(--primary-color);
+                text-align: center;
+                font-size: 1.5rem;
+                margin: 20px 0 10px;
+            }
+
+            .confirmation-text {
+                text-align: center;
+                color: #666;
+                font-style: italic;
+                margin-bottom: 30px;
+            }
+
+            .confirmation-row {
+                margin-bottom: 20px;
+            }
+
+            .amount-row {
+                display: flex;
+                justify-content: center;
+            }
+
+            .amount-row .confirmation-box {
+                text-align: center;
+                width: 250px;
+                flex: initial;
+            }
+
+            .amount-display {
+                font-size: 2.5rem;
+                font-weight: 600;
+                color: var(--primary-color);
+                margin-top: 10px;
+            }
+
+            .accounts-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 20px;
+            }
+
+            .arrow-icon {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .arrow-icon img {
+                width: 60px;
+                height: 60px;
+            }
+
+            .confirmation-box {
+                background: white;
+                border-radius: 12px;
+                padding: 5px;
+                padding-left: 10px;
+                padding-right: 10px;
+                flex: 1;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            }
+
+            .confirmation-box h4 {
+                color: var(--text-color);
+                font-size: 1rem;
+                margin-bottom: 15px;
+                font-weight: 600;
+            }
+
+            .account-info-container {
+                display: flex;
+                align-items: center;
+                gap: 15px;
+            }
+
+            .account-avatar {
+                width: 45px;
+                height: 45px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .source-avatar {
+                background: #4CAF50;
+            }
+
+            .target-avatar {
+                background: #2196F3;
+            }
+
+            .account-initials {
+                color: white;
+                font-size: 1.2rem;
+                font-weight: 500;
+            }
+
+            .account-info {
+                flex: 1;
+            }
+
+            .account-info p {
+                margin: 5px 0;
+            }
+
+            .account-name {
+                font-weight: 600;
+                color: var(--text-color);
+            }
+
+            .account-type,
+            .account-number {
+                color: #666;
+                font-size: 0.9rem;
+            }
+
+            .transfer-details .detail-item {
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 10px;
+                margin-top: 10px;
+                color: var(--text-color);
+            }
+
+            .confirmation-buttons {
+                display: flex;
+                gap: 15px;
+                justify-content: flex-end;
+                margin-top: 30px;
+            }
+
+            .confirmation-buttons button {
+                padding: 12px 30px;
+                border-radius: 12px;
+                font-weight: 600;
+            }
+
+            .modal .close {
+                position: absolute;
+                right: 20px;
+                top: 20px;
+                font-size: 28px;
+                font-weight: bold;
+                color: #666;
+                cursor: pointer;
+            }
+
+            .modal .close:hover {
+                color: var(--text-color);
+            }
+    
+            .modal {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0,0,0,0.5);
+                z-index: var(--modal-z-index);
+            }
+
+            .confirmation-modal {
+                background-color: white;
+                padding: 30px;
+                border-radius: 12px;
+                width: 90%;
+                max-width: 500px;
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+                animation: modalFadeIn 0.3s ease-out;
+            }
+
+            @keyframes modalFadeIn {
+                from {
+                    opacity: 0;
+                    transform: translate(-50%, -60%);
+                }
+                to {
+                    opacity: 1;
+                    transform: translate(-50%, -50%);
+                }
+            }
+
+            .confirmation-modal h2 {
+                color: var(--primary-color);
+                text-align: center;
+                margin-bottom: 25px;
+                font-size: 1.5rem;
+            }
+
+            .transfer-summary {
+                background-color: #f8f9fa;
+                padding: 20px;
+                border-radius: 8px;
+                margin-bottom: 25px;
+            }
+
+            .source-account-details {
+                background-color: #e9ecef;
+                padding: 15px;
+                border-radius: 6px;
+                margin: -5px -5px 15px -5px;
+            }
+
+            .source-account-details .summary-item {
+                border-bottom-color: rgba(108, 117, 125, 0.2);
+            }
+
+            .source-account-details .summary-item:last-child {
+                margin-bottom: 0;
+                border-bottom: none;
+            }
+
+            .summary-item {
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 15px;
+                padding-bottom: 10px;
+                border-bottom: 1px solid #dee2e6;
+            }
+
+            .summary-item:last-child {
+                margin-bottom: 0;
+                padding-bottom: 0;
+                border-bottom: none;
+            }
+
+            .summary-item .label {
+                color: #6c757d;
+                font-weight: 500;
+            }
+
+            .summary-item .value {
+                color: var(--text-color);
+                font-weight: 600;
+            }
+
+            .amount-highlight {
+                background-color: #e9ecef;
+                padding: 15px;
+                border-radius: 6px;
+                margin: 15px -10px;
+            }
+
+            .amount-highlight .value {
+                color: var(--primary-color);
+                font-size: 1.5rem;
+                font-weight: 700;
+            }
+
+            .btn-secondary,
+            .btn-confirm {
+                flex: 1;
+                padding: 12px;
+                border: none;
+                border-radius: 8px;
+                font-size: 1rem;
+                font-weight: 600;
+                cursor: pointer;
+                transition: all 0.3s ease;
+            }
+
+            .btn-secondary {
+                background-color: #6c757d;
+                color: white;
+            }
+
+            .btn-secondary:hover {
+                background-color: #5a6268;
+                transform: translateY(-2px);
+            }
+
+            .btn-confirm {
+                background: linear-gradient(45deg, var(--primary-color), #0077e6);
+                color: white;
+            }
+
+            .btn-confirm:hover {
+                background: linear-gradient(45deg, #0077e6, var(--primary-color));
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(0, 102, 204, 0.2);
+            }
+
+            .close {
+                position: absolute;
+                right: 20px;
+                top: 20px;
+                cursor: pointer;
+                font-size: 24px;
+                color: #6c757d;
+                transition: color 0.2s;
+                z-index: 1;
+            }
+
+            .close:hover {
+                color: var(--error-color);
+            }
+
+            /* Estilos para la verificación de dos factores */
+            #securityOverlay {
+                background: none;
+                box-shadow: none;
+            }
+
+            #securityOverlay .login-container {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                min-height: calc(100vh - 200px);
+                width: 100%;
+            }
+
+            #securityOverlay .login-box {
+                background: var(--white-sidebar);
+                border-radius: 12px;
+                padding: 30px;
+                box-shadow: none;
+                width: 100%;
+                max-width: 800px;
+            }
+
+            #securityOverlay .code-inputs {
+                display: flex;
+                gap: 10px;
+                justify-content: center;
+                margin: 30px 0;
+            }
+
+            #securityOverlay .code-input {
+                width: 70px;
+                height: 80px;
+                border: 2px solid var(--border-color);
+                background-color: white;
+                border-radius: 12px;
+                letter-spacing: 8px;
+                font-size: 40px;
+                text-align: center;
+            }
+
+            #securityOverlay .code-input:focus {
+                border-color: var(--primary-color);
+                box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+                outline: none;
+            }
+
+            #securityOverlay .code-input:hover {
+                border-color: var(--text-color);
+            }
+
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                25% { transform: translateX(-8px); }
+                50% { transform: translateX(8px); }
+                75% { transform: translateX(-8px); }
+            }
+
+            #securityOverlay .code-input.error {
+                border-color: var(--error-color);
+                animation: shake 0.5s ease-in-out;
+                box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+            }
+
+            #securityOverlay .validation-container {
+                min-height: 24px;
+                margin: 0;
+            }
+
+            #securityOverlay .error-message {
+                text-align: center;
+                color: var(--error-color);
+                font-size: 16px;
+                margin-top: 8px;
+                font-weight: 500;
+            }
+
+            #securityOverlay .timer {
+                text-align: center;
+                margin: 10px 0;
+                color: var(--text-color);
+                font-size: 18px;
+            }
+
+            #securityOverlay .resend-code {
+                text-align: center;
+                margin: 15px 0;
+                font-size: 18px;
+                color: var(--text-color);
+            }
+
+            #securityOverlay .resend-link {
+                font-weight: bold;
+                text-decoration: underline;
+                cursor: pointer;
+                color: var(--text-color);
+                transition: all 0.3s ease;
+            }
+
+            #securityOverlay .resend-link:hover {
+                color: var(--secondary-color);
+            }
+
+            #securityOverlay .button-group {
+                display: flex;
+                justify-content: center;
+                gap: 10px;
+                margin: 15px 50px;
+            }
+
+            #securityOverlay .button-group button {
+                flex: 1;
+                font-size: large;
+                max-width: 250px;
+                max-height: 50px;
+                justify-content: center;
+            }
+
+            #securityOverlay .btn-secondary {
+                background: var(--error-color);
+                color: white;
+                border: none;
+                border-radius: 12px;
+                cursor: pointer;
+                font-size: 23px;
+                font-weight: 600;
+                letter-spacing: 1px;
+                transition: all 0.3s ease;
+            }
+
+            #securityOverlay .btn-secondary:hover {
+                background: var(--error-color);
+                transform: translateY(-2px);
+                box-shadow: 0 4px 8px rgba(108, 117, 125, 0.3);
+            }
+
+            #securityOverlay .btn-primary {
+                background: linear-gradient(45deg, var(--primary-color), #0077e6);
+                color: white;
+                border: none;
+                border-radius: 12px;
+                cursor: pointer;
+                font-size: 23px;
+                font-weight: 600;
+                letter-spacing: 1px;
+                transition: all 0.3s ease;
+            }
+
+            #securityOverlay .btn-primary:hover {
+                background: linear-gradient(45deg, #0077e6, var(--primary-color));
+                transform: translateY(-2px);
+                box-shadow: 0 4px 8px rgba(0, 102, 204, 0.3);
+            }
+
+            /* Estilos para la notificación de email */
+            .email-notification {
+                display: none;
+                position: fixed;
+                bottom: 40px;
+                right: 40px;
+                width: 320px;
+                background: white;
+                border-radius: 12px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+                z-index: 1000;
+                animation: slideInNotification 0.5s ease-out;
+                transform-origin: bottom right;
+            }
+
+            @keyframes slideInNotification {
+                from { 
+                    opacity: 0;
+                    transform: translateY(20px) scale(0.95);
+                }
+                to { 
+                    opacity: 1;
+                    transform: translateY(0) scale(1);
+                }
+            }
+
+            .email-notification-header {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 1px;
+                border-bottom: 1px solid var(--border-color);
+            }
+
+            .email-notification-header img {
+                width: 24px;
+                height: 24px;
+            }
+
+            .email-notification-title {
+                font-weight: 600;
+                color: var(--text-color);
+            }
+
+            .email-notification-body {
+                padding: 1px;
+                color: #666;
+            }
+
+            .verification-code {
+                padding: 5px;
+                font-size: 24px;
+                font-weight: 600;
+                color: var(--primary-color);
+                text-align: center;
+                letter-spacing: 2px;
+            }
+
+            /* Estilos para el modal de confirmación de salida */
+            #exitConfirmationModal {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.5);
+                z-index: 2000;
+                justify-content: center;
+                align-items: center;
+            }
+
+            #exitConfirmationModal.active {
+                display: flex;
+            }
+
+            .exit-modal-content {
+                background: white;
+                padding: 30px;
+                border-radius: 12px;
+                text-align: center;
+                max-width: 600px;
+                width: 90%;
+                animation: modalFadeIn 0.3s ease;
+            }
+
+            @keyframes modalFadeIn {
+                from { 
+                    opacity: 0;
+                    transform: translateY(-20px);
+                }
+                to { 
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .exit-modal-content .icon-container {
+                width: 80px;
+                height: 80px;
+                border-radius: 50%;
+                background: rgba(220, 53, 69, 0.1);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                margin: 0 auto 20px;
+            }
+
+            .exit-modal-content .icon-container img {
+                width: 60px;
+                height: 60px;
+                filter: invert(29%) sepia(94%) saturate(1431%) hue-rotate(333deg) brightness(86%) contrast(111%);
+            }
+
+            .exit-modal-content .warning-text {
+                color: var(--error-color);
+                font-size: 1.5rem;
+                font-weight: 600;
+                margin-bottom: 10px;
+            }
+
+            .exit-modal-content .info-text {
+                color: var(--text-color);
+                margin-bottom: 25px;
+            }
+
+            .exit-modal-content .button-group {
+                display: flex;
+                justify-content: center;
+                gap: 10px;
+                margin-left: 50px;
+                margin-right: 50px;
+            }
+
+            .exit-modal-content .btn-secondary,
+            .exit-modal-content .btn-primary {
+                flex: 1;
+                padding: 8px;
+                font-size: 1rem;
+                border-radius: 12px;
+                border: none;
+                cursor: pointer;
+                font-weight: 600;
+                transition: all 0.3s ease;
+            }
+
+            .exit-modal-content .btn-secondary {
+                background: var(--error-color);
+                color: white;
+            }
+
+            .exit-modal-content .btn-secondary:hover {
+                background: #c82333;
+                transform: translateY(-2px);
+            }
+
+            .exit-modal-content .btn-primary {
+                background: linear-gradient(45deg, var(--primary-color), #0077e6);
+                color: white;
+            }
+
+            .exit-modal-content .btn-primary:hover {
+                background: linear-gradient(45deg, #0077e6, var(--primary-color));
+                transform: translateY(-2px);
+            }
+
+            /* Estilos para el modal de límite excedido */
+            #quotaExceededModal {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0, 0, 0, 0.5);
+                display: none;
+                justify-content: center;
+                align-items: center;
+                z-index: 10000;
+                opacity: 0;
+                transition: opacity 0.3s ease;
+            }
+
+            #quotaExceededModal.active {
+                display: flex;
+                opacity: 1;
+            }
+
+            .quota-modal-content {
+                background: white;
+                padding: 20px;
+                border-radius: 16px;
+                text-align: center;
+                max-width: 750px;
+                width: 90%;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+                animation: slideInUp 0.3s ease-out;
+            }
+
+            @keyframes slideInUp {
+                from {
+                    transform: translateY(30px);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateY(0);
+                    opacity: 1;
+                }
+            }
+
+            .quota-icon-container {
+                width: 80px;
+                height: 80px;
+                background-color: #fee2e2;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin: 0 auto 25px auto;
+            }
+
+            .quota-icon-container img {
+                width: 40px;
+                height: 40px;
+                filter: invert(13%) sepia(94%) saturate(7339%) hue-rotate(3deg) brightness(90%) contrast(118%);
+            }
+
+            .quota-error-text {
+                color: #dc2626;
+                font-size: 1.3rem;
+                font-weight: 600;
+                margin-bottom: 15px;
+                line-height: 1.4;
+            }
+
+            .quota-available-text {
+                color: #374151;
+                font-size: 1rem;
+                margin-bottom: 30px;
+                font-weight: 500;
+            }
+
+            .quota-button-group {
+                display: flex;
+                justify-content: center;
+            }
+
+            .quota-modal-content .btn-primary {
+                width: fit-content;
+                padding: 12px 32px;
+                margin: 0;
+            }
+
+            /* Estilos del formulario copiados de transfers */
+            .form-grid {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+                margin-bottom: 10px;
+            }
+
+            .form-group {
+                margin-bottom: 10px;
+            }
+
+            .form-group label {
+                display: block;
+                margin-bottom: 8px;
+                color: var(--text-color);
+                font-weight: 500;
+            }
+
+            .form-group select,
+            .form-group input,
+            .form-group textarea {
+                width: 95%;
+                padding: 12px 15px;
+                border: 2px solid var(--border-color);
+                border-radius: 12px;
+                font-size: 1rem;
+                transition: all 0.3s ease;
+                background-color: var(--background-color);
+                color: #495057;
+                max-height: 55px;
+            }
+
+            .form-group select:hover,
+            .form-group input:hover,
+            .form-group textarea:hover {
+                border-color: var(--text-color);
+            }
+
+            .form-group select:focus,
+            .form-group input:focus,
+            .form-group textarea:focus {
+                border-color: var(--primary-color);
+                outline: none;
+                background-color: #fff;
+                box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+            }
+
+            .form-control.error {
+                border-color: #dc3545;
+            }
+
+            .error-message {
+                color: #dc3545;
+                font-size: 12px;
+                margin-top: 5px;
+                display: none;
+            }
+
+            .error-message.visible {
+                display: block;
+            }
+
+            .btn-transfer {
+                width: 100%;
+                padding: 15px;
+                background: linear-gradient(45deg, var(--primary-color), #0077e6);
+                color: white;
+                border: none;
+                border-radius: 10px;
+                font-size: 1.1rem;
+                font-weight: 600;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                letter-spacing: 1px;
+                position: relative;
+                overflow: hidden;
+            }
+
+            .btn-transfer::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(
+                    90deg,
+                    transparent,
+                    rgba(255, 255, 255, 0.2),
+                    transparent
+                );
+                transition: 0.5s;
+            }
+
+            .btn-transfer:hover {
+                background: linear-gradient(45deg, #0077e6, var(--primary-color));
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(0, 102, 204, 0.3);
+            }
+
+            .btn-transfer:hover::before {
+                left: 100%;
+            }
+
+            .btn-transfer:active {
+                transform: translateY(0);
+            }
+
+            .btn-transfer:disabled {
+                background: #cccccc;
+                cursor: not-allowed;
+                transform: none;
+                box-shadow: none;
+            }
+
+            .link-register {
+                color: var(--primary-color);
+                text-decoration: none;
+                font-size: 0.9rem;
+                display: inline-block;
+                margin-top: 10px;
+                font-weight: 500;
+                transition: all 0.3s ease;
+                transition: color 0.3s;
+            }
+
+            .link-register:hover {
+                color: #0077e6;
+                text-decoration: none;
+                transform: translateX(5px);
+            }
+
+            .link-register::after {
+                content: ' →';
+                opacity: 0;
+                transition: opacity 0.3s ease;
+            }
+
+            .link-register:hover::after {
+                opacity: 1;
+            }
+
+            #wordCount {
+                float: right;
+                font-size: 12px;
+                color: #666;
+                margin-top: 5px;
+            }
+
+            .transfer-title {
+                color: var(--primary-color);
+                font-size: 1.8rem;
+                margin-bottom: 30px;
+                font-weight: 600;
+            }
+
+            .tab-content {
+                display: none;
+                background: white;
+                padding: 30px;
+                border-radius: 12px;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+                animation: fadeIn 0.3s ease;
+                margin-top: 20px;
+            }
+
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+
+            .tab-content.active {
+                display: block;
+            }
+
+            /* Estilos para botones cerrar - realizar transferencia */
+            .filter-buttons {
+                display: flex;
+                gap: 10px;
+                margin-top: 0px;
+                justify-content: center;
+            }
+
+            .filter-buttons button {
+                max-width: 300px;
+                border-radius: 12px;
+                padding: 12px;
+            }
+
+            .btn-danger {
+                background: var(--error-color);
+                color: white;
+                border: none;
+                padding: 12px 24px;
+                border-radius: 8px;
+                font-size: 1.1rem;
+                font-weight: 600;
+                cursor: pointer;
+                transition: all 0.3s ease;
+            }
+
+            .btn-danger:hover {
+                background: #c82333;
+                transform: translateY(-2px);
+            }
+
+            .btn-danger:active {
+                background: #bd2130;
+                transform: scale(0.98);
+            }
+
+            /* Mensaje de error de cuota en confirmación */
+            .quota-error-message {
+                text-align: center;
+                color: #dc3545;
+                font-weight: 500;
+                margin: 15px 0;
+                font-size: 14px;
+            }
+
+            /* Estilos para el modal de confirmación de salida */
+            #exitConfirmationModal {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.5);
+                z-index: 2000;
+                justify-content: center;
+                align-items: center;
+            }
+
+            #exitConfirmationModal.active {
+                display: flex;
+            }
+
+            .exit-modal-content {
+                background: white;
+                padding: 30px;
+                border-radius: 12px;
+                text-align: center;
+                max-width: 600px;
+                width: 90%;
+                animation: modalFadeIn 0.3s ease;
+            }
+
+            @keyframes modalFadeIn {
+                from { 
+                    opacity: 0;
+                    transform: translateY(-20px);
+                }
+                to { 
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .exit-modal-content .icon-container {
+                width: 80px;
+                height: 80px;
+                border-radius: 50%;
+                background: rgba(220, 53, 69, 0.1);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                margin: 0 auto 20px;
+            }
+
+            .exit-modal-content .icon-container img {
+                width: 60px;
+                height: 60px;
+                filter: invert(29%) sepia(94%) saturate(1431%) hue-rotate(333deg) brightness(86%) contrast(111%);
+            }
+
+            .exit-modal-content .warning-text {
+                color: var(--error-color);
+                font-size: 1.5rem;
+                font-weight: 600;
+                margin-bottom: 10px;
+            }
+
+            .exit-modal-content .info-text {
+                color: var(--text-color);
+                margin-bottom: 25px;
+            }
+
+            .exit-modal-content .button-group {
+                display: flex;
+                justify-content: center;
+                gap: 10px;
+                margin-left: 50px;
+                margin-right: 50px;
+            }
+
+            .exit-modal-content .btn-secondary,
+            .exit-modal-content .btn-primary {
+                flex: 1;
+                padding: 8px;
+                font-size: 1rem;
+                border-radius: 12px;
+                border: none;
+                cursor: pointer;
+                font-weight: 600;
+                transition: all 0.3s ease;
+            }
+
+            .exit-modal-content .btn-secondary {
+                background: var(--error-color);
+                color: white;
+            }
+
+            .exit-modal-content .btn-secondary:hover {
+                background: #c82333;
+                transform: translateY(-2px);
+            }
+
+            .exit-modal-content .btn-primary {
+                background: linear-gradient(45deg, var(--primary-color), #0077e6);
+                color: white;
+            }
+
+            .exit-modal-content .btn-primary:hover {
+                background: linear-gradient(45deg, #0077e6, var(--primary-color));
+                transform: translateY(-2px);
+            }
+            </style>
+
+            <div class="content-wrapper">
+                <div class="cards-pay-container">
+                    <h1 class="cards-pay-title">Pago de Tarjetas</h1>
+                    
+                    <div class="cards-pay-content">
+                        <!-- Vista cuando no hay tarjetas (por defecto visible) -->
+                        <div id="noCardsView" class="cards-view">
+                            <!-- Cuadro informativo -->
+                            <div class="no-cards-info">
+                                <div class="no-cards-info-icon">
+                                    <img src="../assets/info.svg" alt="Información">
+                                </div>
+                                <div class="no-cards-info-text">
+                                    No tienes tarjetas registradas
+                                </div>
+                            </div>
+                            
+                            <!-- Botón agregar nueva tarjeta -->
+                            <button class="btn-primary add-card-btn" id="addNewCardBtn">
+                                Agregar nueva tarjeta
+                            </button>
+                        </div>
+
+                        <!-- Vista cuando hay tarjetas registradas (inicialmente oculta) -->
+                        <div id="hasCardsView" class="cards-view" style="display: none;">
+                            <!-- Campo de búsqueda -->
+                            <div class="search-section">
+                                <div class="form-group">
+                                    <label for="searchCardInput">Buscar tarjeta <span style="color: #a3a3a3;">(Opcional)</span></label>
+                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                        <input type="text" 
+                                               id="searchCardInput" 
+                                               placeholder="busca por el nombre de beneficiario, banco, número o alias de la tarjeta">
+                                        <button type="button" id="toggleSearchVisibility" class="toggle-visibility-btn" style="background: none; border: none; cursor: pointer; padding: 8px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">
+                                            <img src="../assets/hide-pass.svg" alt="Ocultar" style="width: 35px; height: 35px; filter: invert(36%) sepia(16%) saturate(2004%) hue-rotate(189deg) brightness(92%) contrast(91%);">
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <!-- Enlace agregar nueva tarjeta -->
+                                <a href="#" id="addCardLink" class="add-card-link">
+                                    Agregar nueva tarjeta
+                                </a>
+                            </div>
+                            
+                            <!-- Contenedor para las tarjetas -->
+                            <div id="cardsGrid" class="cards-grid">
+                                <!-- Las tarjetas se cargarán dinámicamente aquí -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vista del formulario de pago -->
+                <div class="tab-content" id="cardPaymentFormView" style="display: none;">
+                    <form id="cardPaymentForm">
+                        <div class="form-grid">
+                            <!-- Cuenta Origen -->
+                            <div class="form-group">
+                                <label for="sourceAccount">Cuenta Origen*</label>
+                                <select id="sourceAccount" class="form-control" required>
+                                    <option value="">Seleccione una cuenta</option>
+                                </select>
+                                <div class="error-message" id="sourceAccountError">
+                                    Seleccione una cuenta de origen
+                                </div>
+                            </div>
+
+                            <!-- Monto -->
+                            <div class="form-group">
+                                <label for="amount">Ingresa el monto a pagar</label>
+                                <input type="number" id="amount" class="form-control" 
+                                       min="0.01" step="0.01" required value="135.00"
+                                       placeholder="Ej: 135.00">
+                                <div class="error-message" id="amountError">
+                                    El monto no puede exceder el saldo disponible de $0.00
+                                </div>
+                            </div>
+
+                            <!-- Tarjeta Destino -->
+                            <div class="form-group">
+                                <label for="targetAccount">Tarjeta de Destino</label>
+                                <select id="targetAccount" class="form-control" required>
+                                    <option value="">Seleccione una tarjeta</option>
+                                </select>
+                                <a href="#" class="link-register" id="registerBeneficiary">
+                                    Agregar nueva tarjeta
+                                </a>
+                                <div class="error-message" id="targetAccountError">
+                                    Seleccione una tarjeta de destino
+                                </div>
+                            </div>
+
+                            <!-- Motivo -->
+                            <div class="form-group">
+                                <label for="reason">Motivo <span style="color: #a3a3a3;">(opcional)</span></label>
+                                <textarea id="reason" class="form-control" 
+                                          rows="3" maxlength="100"
+                                          placeholder="Ej: Pago de tarjeta"></textarea>
+                                <span id="wordCount">0/20 palabras</span>
+                                <div class="error-message" id="reasonError">
+                                    El motivo no puede exceder las 20 palabras
+                                </div>
+                            </div>
+
+                            <!-- Correo del beneficiario -->
+                            <div class="form-group" style="display: none;" id="emailFieldInternal">
+                                <label for="beneficiaryEmail">Correo del beneficiario <span style="color: #a3a3a3;">(opcional)</span></label>
+                                <input type="email" id="beneficiaryEmail" class="form-control" 
+                                       placeholder="ejemplo@correo.com">
+                                <div class="error-message" id="emailError">
+                                    Ingrese un correo válido
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="filter-buttons">
+                            <button class="btn-danger" id="closeFilterBtn" style="flex: 1;">
+                                Regresar
+                            </button>
+                            <button type="submit" class="btn-transfer" id="submitTransfer">
+                                Confirmar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Vista de confirmación -->
+                <div class="tab-content" id="confirmationOverlay" style="display: none; background-color: var(--white-sidebar); box-shadow: none; padding: 0; margin: 0%;">
+                    <div class="confirmation-content">
+                        <h3 class="confirmation-subtitle">Confirmar pago</h3>
+                        <p class="confirmation-text">Verifica que todos los datos estén correctos</p>
+                        
+                        <!-- Fila 1: Monto -->
+                        <div class="confirmation-row amount-row">
+                            <div class="confirmation-box">
+                                <h4>Monto a pagar</h4>
+                                <div class="amount-display" id="summaryAmount">$ 0.00</div>
+                            </div>
+                        </div>
+
+                        <!-- Fila 2: Cuentas -->
+                        <div class="confirmation-row accounts-row">
+                            <div class="confirmation-box">
+                                <h4>Cuenta de origen</h4>
+                                <div class="account-info-container">
+                                    <div class="account-avatar source-avatar">
+                                        <span class="account-initials" id="summarySourceInitials"></span>
+                                    </div>
+                                    <div class="account-info">
+                                        <p class="account-name" id="summarySourceAccountName"></p>
+                                        <p class="account-type" id="summarySourceAccountType"></p>
+                                        <p class="account-number" id="summarySourceAccountNumber"></p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="arrow-icon">
+                                <img src="../assets/right-arrow.svg" alt="Flecha derecha">
+                            </div>
+
+                            <div class="confirmation-box">
+                                <h4>Tarjeta destino</h4>
+                                <div class="account-info-container">
+                                    <div class="account-avatar target-avatar">
+                                        <span class="account-initials" id="summaryTargetInitials"></span>
+                                    </div>
+                                    <div class="account-info">
+                                        <p class="account-name" id="summaryBeneficiaryName"></p>
+                                        <p class="account-type" id="summaryTargetAccountType"></p>
+                                        <p class="account-number" id="summaryTargetAccount"></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Fila 3: Detalles -->
+                        <div class="confirmation-row details-row">
+                            <div class="confirmation-box">
+                                <div class="transfer-details">
+                                    <div class="detail-item">
+                                        <span>Motivo:</span>
+                                        <span id="summaryReason" style="text-transform: uppercase; font-weight: 600;">-</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span>Comisión:</span>
+                                        <span id="summaryCommission" style="text-transform: uppercase; font-weight: 600;">$ 0.00</span>
+                                    </div>
+                                    <div class="detail-item total">
+                                        <span>Total a debitar:</span>
+                                        <span id="summaryTotal" style="text-transform: uppercase; font-weight: 600;">$ 0.00</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Mensaje de error de cuota -->
+                        <div class="quota-error-message" id="transferQuotaError" style="display: none;">
+                            Has excedido tu límite diario de transferencias
+                        </div>
+
+                        <!-- Mensaje informativo para transferencias interbancarias -->
+                        <div class="external-transfer-info" id="externalTransferInfo" style="display: none;">
+                            ⓘ Las transacciones a otras instituciones serán efectivas en un plazo de 12 horas.
+                        </div>
+
+                        <div class="filter-buttons">
+                            <button class="btn-danger" id="cancelTransfer" style="flex: 1;">Cerrar</button>
+                            <button class="btn-transfer" id="confirmTransfer">Confirmar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vista de verificación de seguridad -->
+                <div class="tab-content" id="securityOverlay" style="display: none;">
+                
+                    <div class="login-box" style="justify-self: center;">
+                        
+                        <h1 id="securityTransferType">Factor de seguridad</h1>
+                        <p style="text-align: center; margin-bottom: 20px;">
+                            Ingrese el código de verificación enviado a sus medios de comunicación.
+                        </p>
+                        <form id="securityForm">
+                            <div class="code-inputs">
+                                <input type="text" class="code-input" maxlength="1" pattern="[0-9]" inputmode="numeric" autocomplete="off" novalidate>
+                                <input type="text" class="code-input" maxlength="1" pattern="[0-9]" inputmode="numeric" autocomplete="off" novalidate>
+                                <input type="text" class="code-input" maxlength="1" pattern="[0-9]" inputmode="numeric" autocomplete="off" novalidate>
+                                <input type="text" class="code-input" maxlength="1" pattern="[0-9]" inputmode="numeric" autocomplete="off" novalidate>
+                                <input type="text" class="code-input" maxlength="1" pattern="[0-9]" inputmode="numeric" autocomplete="off" novalidate>
+                                <input type="text" class="code-input" maxlength="1" pattern="[0-9]" inputmode="numeric" autocomplete="off" novalidate>
+                            </div>
+                            <input type="hidden" id="verificationCode">
+                            <div class="validation-container">
+                                <div class="error-message" id="securityErrorMessage"></div>
+                            </div>
+                            <div class="timer" id="securityTimer">
+                                Tiempo restante: <strong>5:00</strong>
+                            </div>
+                            <div class="resend-code">
+                                ¿No te llegó el código? <span class="resend-link" id="resendSecurityCode">Reenviar</span>
+                            </div>
+                            <div class="button-group">
+                                <button type="button" class="btn-secondary" id="cancelSecurity">Salir</button>
+                                <button type="submit" class="btn-primary" id="confirmSecurity">Validar</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Vista de pago exitoso -->
+                <div class="tab-content" id="successSection" style="display: none; background-color: var(--white-sidebar); box-shadow: none; padding: 0; margin: 0%;">
+                    <div class="confirmation-content">
+                        <h2 class="transfer-title" style="text-align: center;">Pago Exitoso</h2>
+                        
+                        <!-- Fila 1: Monto -->
+                        <div class="confirmation-row amount-row">
+                            <div class="confirmation-box">
+                                <h4>Monto pagado</h4>
+                                <div class="amount-display" id="successAmount">$ 0.00</div>
+                            </div>
+                        </div>
+
+                        <!-- Fila 2: Cuentas -->
+                        <div class="confirmation-row accounts-row">
+                            <div class="confirmation-box">
+                                <h4>Cuenta de origen</h4>
+                                <div class="account-info-container">
+                                    <div class="account-avatar source-avatar">
+                                        <span class="account-initials" id="successSourceInitials"></span>
+                                    </div>
+                                    <div class="account-info">
+                                        <p class="account-name" id="successSourceAccountName"></p>
+                                        <p class="account-type" id="successSourceAccountType"></p>
+                                        <p class="account-number" id="successSourceAccountNumber"></p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="arrow-icon">
+                                <img src="../assets/right-arrow.svg" alt="Flecha derecha">
+                            </div>
+
+                            <div class="confirmation-box">
+                                <h4>Tarjeta destino</h4>
+                                <div class="account-info-container">
+                                    <div class="account-avatar target-avatar">
+                                        <span class="account-initials" id="successTargetInitials"></span>
+                                    </div>
+                                    <div class="account-info">
+                                        <p class="account-name" id="successBeneficiaryName"></p>
+                                        <p class="account-type" id="successTargetAccountType"></p>
+                                        <p class="account-number" id="successTargetAccount"></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Fila 3: Detalles -->
+                        <div class="confirmation-row details-row">
+                            <div class="confirmation-box">
+                                <div class="transfer-details">
+                                    <div class="detail-item">
+                                        <span>Motivo:</span>
+                                        <span id="successReason" style="text-transform: uppercase; font-weight: 600;">-</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span>Comisión:</span>
+                                        <span id="successCommission" style="text-transform: uppercase; font-weight: 600;">$ 0.00</span>
+                                    </div>
+                                    <div class="detail-item total">
+                                        <span>Total debitado:</span>
+                                        <span id="successTotal" style="text-transform: uppercase; font-weight: 600;">$ 0.00</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="filter-buttons">
+                            <button class="btn-danger" id="newTransferBtn" style="width: 500px;">Realizar nuevo pago</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+         <!-- Notificación de email -->
+        <div class="email-notification">
+            <div class="email-notification-header">
+                <img src="../assets/mail.svg" alt="Email">
+                <div class="email-notification-title">Código de verificación</div>
+            </div>
+            <div class="email-notification-body">
+                Su código de verificación es:
+            </div>
+            <div class="verification-code">
+                <span id="notificationCode"></span>
+            </div>
+        </div>
+
+        <!-- Modal de confirmación de salida -->
+        <div id="exitConfirmationModal">
+            <div class="exit-modal-content">
+                <div class="icon-container">
+                    <img src="../assets/alert.svg" alt="Alerta">
+                </div>
+                <div class="warning-text">¿Está seguro de cancelar esta acción?</div>
+                <div class="info-text">Al salir, perderás toda la información ingresada hasta el momento</div>
+                <div class="button-group">
+                    <button class="btn-secondary" id="exitModalClose">No, cerrar</button>
+                    <button class="btn-primary" id="exitModalConfirm">Sí, cancelar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal de límite excedido -->
+        <div id="quotaExceededModal">
+            <div class="quota-modal-content">
+                <div class="quota-icon-container">
+                    <img src="../assets/alert.svg" alt="Alerta">
+                </div>
+                <div class="quota-error-text" id="quotaErrorTitle">Ha excedido el límite de cupo diario para pagos con tarjeta</div>
+                <div class="quota-available-text" id="quotaAvailableAmount">Usted tiene un monto disponible de $0.00</div>
+                <div class="quota-button-group">
+                    <button class="btn-primary" style="font-size: 1.1rem;" id="quotaModalAccept">Aceptar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal de confirmación de salida -->
+        <div id="exitConfirmationModal">
+            <div class="exit-modal-content">
+                <div class="icon-container">
+                    <img src="../assets/alert.svg" alt="Alerta">
+                </div>
+                <div class="warning-text">¿Está seguro de cancelar esta acción?</div>
+                <div class="info-text">Al salir, perderás toda la información ingresada hasta el momento</div>
+                <div class="button-group">
+                    <button class="btn-secondary" id="exitModalClose">No, cerrar</button>
+                    <button class="btn-primary" id="exitModalConfirm">Sí, cancelar</button>
+                </div>
+            </div>
+        </div>
+
+    <script src="../js/mobile-menu.js"></script>
+    <script src="../js/navigation.js"></script>
+    <script src="../js/dashboard.js"></script>
+    <script src="../js/cards-pay.js"></script>
+</body>
+</html>

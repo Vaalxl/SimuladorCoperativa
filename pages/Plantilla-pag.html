@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banca Digital - Plantilla</title>
+    <link rel="icon" type="image/png" href="../assets/logo-title.ico">
+    <link rel="stylesheet" href="../css/estilos.css">
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html"><img alt="Inicio">Posición consolidada</a></li>
+                <li><a href="transfers.html"><img alt="Transferencias">Transferencias</a></li>
+                <li><a href="services-pay.html"><img alt="Pago de servicios">Pago de servicios</a></li>
+                <li><a href="accounts.html"><img alt="Cuentas">Cuentas</a></li>
+                <li><a href="services.html"><img alt="Servicios">Servicios</a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <header class="header">
+                <div class="logo">
+                    <img src="../assets/logo-PDF.png" height="60px" alt="Logo Banca Digital">
+                </div>
+                <div class="user-profile">
+                    <div class="user-avatar">
+                        <span class="user-initials" id="userInitials">JD</span>
+                    </div>
+                    <div class="user-info">
+                        <span class="user-name" id="username">John Doe</span>
+                        <span class="user-role">Cliente</span>
+                    </div>
+                    <button id="logout" class="logout-button">
+                        <img src="../assets/logout.svg" alt="Cerrar Sesión">
+                    </button>
+                </div>
+            </header>
+
+            <style>
+                .logout-button {
+                    background: none;
+                    border: none;
+                    padding: 8px;
+                    cursor: pointer;
+                    margin-left: 16px;
+                    border-radius: 50%;
+                    transition: background-color 0.3s;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                }
+
+                .logout-button:hover {
+                    background-color: rgba(48, 92, 156, 0.1);
+                }
+
+                .logout-button img {
+                    width: 35px;
+                    height: 35px;
+                    filter: invert(36%) sepia(30%) saturate(2004%) hue-rotate(189deg) brightness(92%) contrast(91%);
+                }
+
+            </style>
+
+            <!-- Botón de configuración -->
+            <button class="config-btn" id="openConfig">
+            <img src="../assets/setting.svg" alt="Configuración">
+            </button>
+
+            <!-- Overlay para el efecto borroso -->
+            <div id="overlay"></div>
+
+            <!-- Panel lateral -->
+            <div class="config-panel" id="configPanel">
+                <div class="config-header">
+                    <button id="closeConfig">&times;</button>
+                </div>
+                <div class="config-content">
+
+                    <!-- Tema -->
+                    <div class="config-section">
+                        <h3>Tema</h3>
+                        <div class="options">
+                            <button class="option selected" data-theme="light">
+                                <img src="../assets/light.svg" alt="Claro" class="icon">
+                                Claro
+                            </button>
+                            <button class="option" data-theme="dark">
+                                <img src="../assets/dark.svg" alt="Oscuro" class="icon">
+                                Oscuro
+                            </button>
+                            <button class="option" data-theme="system">
+                                <img src="../assets/system.svg" alt="Sistema" class="icon">
+                                Sistema
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Idioma -->
+                    <div class="config-section">
+                        <h3>Idioma</h3>
+                        <div class="options">
+                            <button class="option selected" data-lang="es">
+                                <img src="../assets/spanish.svg" alt="Español" class="icon">
+                                Español
+                            </button>
+                            <button class="option" data-lang="en">
+                                <img src="../assets/english.svg" alt="English" class="icon">
+                                English
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="conexion-info">
+                <div id="ultimaConexion">Cargando información de conexión...</div>
+                <div id="dispositivo">Cargando información del dispositivo...</div>
+            </div>
+            
+        </div>
+    </div>
+    <script src="../js/navigation.js"></script>
+    <script src="../js/dashboard.js"></script>
+</body>
+</html>

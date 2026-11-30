@@ -1,0 +1,2063 @@
+/* Estilos generales */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body {
+  zoom: 0.8;
+  background-color: var(--white-sidebar);
+}
+
+
+:root {
+    --primary-color:  #065f9b;
+    --secondary-color: #023974;
+    --hover-gradient: #006ace;
+    --error-color: #dc3545;
+    --success-color: #28a745;
+    --background-color: #f5f5f5;
+    --border-color:#a7a7a7;
+    --border-table: #e8e7e7;
+    --white-sidebar: #f8f9fa;
+    --text-color: #333;
+    --modal-z-index: 1000;
+    --sidebar-z-index: 100;
+}
+
+/* Estilos del login */
+.login-body {
+    background-image: url('../assets/Fondo.png');
+    background-size: cover;      
+    background-position: center; 
+    background-repeat: no-repeat;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+}
+
+.bank-logo {
+    max-width: 250px;
+    height: auto;
+    margin-top: 40px;
+    margin-bottom: 30px;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+}
+
+.login-container {
+    width: 29%;
+    padding: 0px;
+}
+
+/* Estilo específico para el contenedor de two factor */
+.twofactor-container {
+    width: 45%;
+}
+
+.login-box {
+    background: white;
+    padding: 50px;
+    border-radius: 20px;
+}
+
+.login-box h1 {
+    text-align: center;
+    color: var(--primary-color);
+    margin-bottom: 30px;
+    font-size: 1.9rem; /* +++++++++++++++++ */
+    font-weight: 600;
+}
+
+/* Estilos para el código de verificación */
+.code-inputs {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin: 20px 0;
+    padding-top: 20px;
+}
+
+.code-input {
+    width: 75px;
+    height: 75px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    text-align: center;
+    background-color: var(--background-color);
+    transition: all 0.3s ease;
+}
+
+.twofactor-container .code-input {
+    width: 90px;
+    height: 90px;
+    font-size: 40px;
+}
+
+.code-input:hover {
+    border-color: #333;
+}
+
+.code-input:focus {
+    border-color: var(--primary-color);
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(48, 92, 156, 0.1);
+    background-color: white;
+}
+
+.code-input:not(:placeholder-shown) {
+    background-color: var(--background-color);
+    font-weight: 600;
+}
+
+/* Estilos base para todos los formularios */
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--text-color);
+    font-weight: 500;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    font-size: 18px;
+    transition: all 0.3s ease;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: var(--primary-color);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+}
+
+.helper-text {
+    display: block;
+    font-size: 14px;
+    color: var(--text-color);
+    font-style: italic;
+    margin-top: 4px;
+    margin-bottom: -12px;
+}
+
+.helper-text.hidden {
+    display: none;
+}
+
+/* Estilos específicos para el formulario de login */
+.login-box .form-group {
+    position: relative;
+    margin-bottom: 25px;
+}
+
+.field-label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--text-color);
+    font-size: 18px;  /*+++++++++++++++++ */
+    font-weight: 500;
+    text-align: left;
+}
+
+.form-input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 22px; /* +++++++++++++++++ */
+    background:var(--background-color);
+    transition: all 0.3s ease;
+}
+
+.form-input::placeholder {
+    color: #9e9e9e;
+    font-size: 20px;
+}
+
+.form-input:hover {
+    border-color: #333;
+}
+
+.form-input:focus {
+    border-color: var(--primary-color);
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(48, 92, 156, 0.1);
+}
+
+.form-input.error {
+    border-color: #dc3545;
+}
+
+.field-error {
+    display: none;
+    color: #dc3545;
+    font-size: 14px; /*+++++++++++++++++ */
+    margin-top: 6px;
+}
+
+.form-input.error ~ .field-error {
+    display: block;
+}
+
+.password-field {
+    position: relative;
+}
+
+.password-wrapper {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+.password-wrapper .form-input {
+    width: 100%;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 12px;
+    top: 8px;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+}
+
+.password-toggle img {
+    width: 30px;
+    height: 30px;
+    transition: all 0.3s ease;
+    filter: invert(27%) sepia(51%) saturate(1238%) hue-rotate(182deg) brightness(92%) contrast(89%);
+}
+
+.password-toggle:hover img {
+    transform: scale(1.1);
+}
+
+.password-field .form-input {
+    padding-right: 55px;
+}
+
+.btn-primary {
+    width: 100%;
+    padding: 10px;
+    background: linear-gradient(45deg, var(--primary-color), var(--hover-gradient));
+    color: white;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 23px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-primary::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.3),
+        transparent
+    );
+    transition: 0.5s;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 102, 204, 0.3);
+}
+
+.btn-primary:hover::before {
+    left: 100%;
+}
+
+.btn-primary:active {
+    transform: translateY(0);
+}
+
+.btn-primary:disabled {
+    background: #cccccc;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.btn-primary:hover {
+    background-color: var(--secondary-color);
+}
+
+.error-message {
+    color: var(--error-color);
+    margin: 0 !important;
+    text-align: center;
+    min-height: 20px;
+    font-weight: 600;
+    font-size: 0.9rem !important;
+}
+/* Sidebar */
+.sidebar {
+    width: 320px;
+     height: 100%;
+    margin-top: 98px;
+    background-color: var(--primary-color);
+    color: white;
+    padding: 15px 0 15px 15px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: var(--sidebar-z-index);
+    overflow-y: auto;
+    margin-right: 0;
+}
+
+.sidebar-menu {
+    list-style: none;
+    margin: 0;
+    padding-top: 25px;
+}
+
+.sidebar-menu li {
+    margin-bottom: 5px;
+    position: relative;
+}
+
+.sidebar-menu a {
+    color: white;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    padding: 12px 25px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    gap: 12px;
+    transition: all 0.3s ease;
+    position: relative;
+    border-radius: 25px 0 0 25px;
+   
+}
+
+.sidebar-menu a:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.sidebar-menu a.active {
+    background-color: #f8f9fa;
+    color: var(--primary-color);
+    position: relative;
+    z-index: 2;
+}
+
+.sidebar-menu a::before {
+    content: '';
+    position: absolute;
+    right: 0px; 
+    top: -25px;
+    height: 25px;
+    width: 25px;
+    background-color: transparent;
+    border-radius: 0 0 25px 0;
+    box-shadow: 5px 5px 0 5px #f8f9fa;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.sidebar-menu a::after {
+    content: '';
+    position: absolute;
+    right: 0px; 
+    bottom: -25px;
+    height: 25px;
+    width: 25px;
+    background-color: transparent;
+    border-radius: 0 25px 0 0;
+    box-shadow: 5px -5px 0 5px #f8f9fa;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.sidebar-menu a.active::before,
+.sidebar-menu a.active::after {
+    opacity: 1;
+}
+
+.sidebar-menu a img {
+    width: 30px;
+    height: 30px;
+    filter: brightness(0) invert(1);
+    transition: all 0.3s ease;
+}
+
+.sidebar-menu a:hover img {
+    transform: scale(1.1);
+}
+
+.sidebar-menu a.active img {
+    filter: invert(36%) sepia(16%) saturate(2004%) hue-rotate(189deg) brightness(92%) contrast(91%);
+    transform: scale(1.1);
+}
+
+/* Main content */
+.main-content {
+    flex-grow: 1;
+    margin-left: 100px; 
+    padding: 100px 40px;
+    min-height: 100vh;
+    background-color: var(--white-sidebar); 
+    position: center;
+    width: 100%;
+    margin-right: 0px;
+}
+
+/* Header */
+.header {
+    position: fixed;   
+    top: 0;
+    left: 0;
+    width: 100%;       
+    z-index: 1000; 
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 30px;
+    padding: 15px;
+    background: white;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.header #username {
+    font-size: 1.1rem;
+    color: var(--text-color);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.header #username img {
+    width: 24px;
+    height: 24px;
+}
+
+.btn-download {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.btn-download:hover {
+    background-color: var(--secondary-color);
+}
+
+.btn-download img {
+    width: 20px;
+    height: 20px;
+    filter: brightness(0) invert(1); /* Hace que el SVG sea blanco */
+}
+
+/* Dashboard layout */
+.dashboard {
+    display: flex;
+    background-color: var(--white-sidebar);
+    padding-left: 200px;
+    position: relative;
+}
+
+/* Estilos del menú hamburguesa */
+.menu-toggle {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hamburger {
+    width: 24px;
+    height: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.hamburger span {
+    display: block;
+    width: 100%;
+    height: 3px;
+    background-color: var(--primary-color);
+    border-radius: 2px;
+    transition: transform 0.3s ease;
+}
+
+/* Efecto hover */
+.menu-toggle:hover .hamburger span {
+    background-color: var(--secondary-color);
+}
+
+/* Estilos del perfil de usuario */
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 8px 16px;
+    border-radius: 30px;
+    background-color: #f5f5f5;
+    transition: all 0.3s ease;
+}
+
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--error-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.user-initials {
+    color: white;
+    font-weight: 600;
+    font-size: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.user-profile .user-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.user-profile .user-name {
+    font-weight: 600;
+    color: var(--text-color);
+    font-size: 1rem;
+}
+
+.user-profile .user-role {
+    font-size: 0.8rem;
+    color: #666;
+}
+
+/* Estilos mejorados para el botón de descarga */
+.btn-download {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: var(--primary-color);
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+    min-width: 160px;
+    justify-content: center;
+    letter-spacing: 0.5px;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+    line-height: 1;
+}
+
+.btn-download img {
+    width: 18px;
+    height: 18px;
+}
+
+.btn-download:hover {
+    background-color: var(--secondary-color);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Estilos para la notificación */
+.email-notification {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: white;
+    border-radius: 8px;
+    padding: 15px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    max-width: 300px;
+    z-index: 1000;
+    animation: slideIn 0.5s ease-out;
+    border-left: 6px solid orange
+}
+
+.email-notification-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.email-notification-header img {
+    width: 24px;
+    height: 24px;
+}
+
+.email-notification-title {
+    font-weight: 600;
+    color: var(--text-color);
+}
+
+.email-notification-body {
+    color: #666;
+    margin-bottom: 10px;
+}
+
+.verification-code {
+    font-family: monospace;
+    font-size: 1.2em;
+    color: var(--primary-color);
+    letter-spacing: 2px;
+    text-align: center;
+    background: #f5f5f5;
+    padding: 8px;
+    border-radius: 4px;
+    margin: 10px 0;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* Estilos para los iconos específicos del sidebar */
+.sidebar-menu a[href="dashboard.html"] img {
+    content: url("../assets/home.svg");
+}
+
+.sidebar-menu a[href="transactions.html"] img {
+    content: url("../assets/transactions.svg");
+}
+
+.sidebar-menu a[href="transfers.html"] img {
+    content: url("../assets/transfers.svg");
+}
+
+.sidebar-menu a[href="accounts.html"] img {
+    content: url("../assets/accounts.svg");
+}
+
+.sidebar-menu a[href="services.html"] img {
+    content: url("../assets/services.svg");
+}
+
+.sidebar-menu a[href="services-pay.html"] img {
+    content: url("../assets/service_pay.svg");
+}
+
+.sidebar-menu a[href="cards-pay.html"] img {
+    content: url("../assets/add-card.svg");
+}
+
+.sidebar-menu a#logout img {
+    content: url("../assets/logout.svg");
+}
+
+
+
+/* Estilos para los radio buttons del filtro */
+.quick-dates {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.quick-date-option {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    padding: 8px 12px;
+    border-radius: 8px;
+    transition: background-color 0.2s ease;
+}
+
+.quick-date-option:hover {
+    background-color: rgba(48, 92, 156, 0.05);
+}
+
+.quick-date-option input[type="radio"] {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--border-color);
+    border-radius: 50%;
+    margin-right: 10px;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.quick-date-option input[type="radio"]:checked {
+    border-color: var(--primary-color);
+    background-color: white;
+}
+
+.quick-date-option input[type="radio"]:checked::after {
+    content: '';
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background-color: var(--primary-color);
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.quick-date-option input[type="radio"]:hover {
+    border-color: var(--primary-color);
+}
+
+.radio-label {
+    font-size: 14px;
+    color: var(--text-color);
+    user-select: none;
+}
+
+/* Estilos para la información de conexión */
+.conexion-info {
+    background: var(--white-sidebar);
+    margin: 10px;
+    text-align: right;
+}
+
+.conexion-info div {
+    color: var(--text-color);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+/* Botón flotante circular */
+.config-btn {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  border: 2px solid white;
+  background-color:  #243454;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  transition: transform 1s ease; 
+}
+
+.config-btn:hover {
+  transform: rotate(360deg);
+}
+
+.config-btn img {
+  width: 40px;
+  height: 40px;
+  filter: invert(100%);
+}
+
+/* Panel lateral */
+.config-panel {
+  position: fixed;
+  top: 0;
+  right: -400px; /* Oculto fuera de pantalla */
+  width: 400px;
+  height: 100%;
+  background: #fff;
+  box-shadow: -2px 0 8px rgba(0,0,0,0.2);
+  transition: right 0.2s ease;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;;
+}
+
+.config-panel.active {
+  right: 0; /* Muestra el panel */
+}
+
+.config-header {
+  align-items: right;
+  display: flex;
+  justify-content: right;
+  padding: 15px;
+}
+
+.config-header h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  color: #333;
+}
+
+.config-header button {
+  background: none;
+  border: none;
+  margin-right: 20px;
+  font-size: 2.5rem;
+  font-weight: 100;
+  cursor: pointer;
+  align-self: right;
+}
+
+.config-content {
+  padding: 15px;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.config-section {
+  margin-bottom: 24px;
+}
+
+.config-section h3 {
+  margin-bottom: 8px;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--primary-color);
+}
+
+.options {
+  display: flex;
+  gap: 8px;
+}
+
+.option {
+  flex: 1;
+  padding: 20px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background-color: white;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: border 0.2s ease, background-color 0.2s ease;
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
+.option:hover {
+  background-color: var(--background-color);
+}
+
+.option.selected {
+  border: 2px solid #4CAF50;
+  background-color: #ffffff;
+}
+
+.option .icon {
+  width: 30px;
+  height: 30px;
+}
+
+#overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.2); /* ligera sombra oscura */
+  backdrop-filter: blur(5px);   /* efecto borroso */
+  opacity: 0;
+  pointer-events: none;         /* no interfiere mientras está oculto */
+  transition: opacity 0.3s ease;
+  z-index: 9999;                /* detrás del panel */
+}
+
+#overlay.active {
+  opacity: 1;
+  pointer-events: auto;         /* ahora sí recibe clics para cerrar si quieres */
+}
+
+/* Stepper */
+.stepper {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  opacity: 1;
+}
+
+.stepper.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dot {
+  width: 15px;
+  height: 15px;
+  background: #d32f2f;
+  border-radius: 50px;
+  transition: all 0.3s ease;
+}
+
+.dot.active {
+  width: 70px;
+}
+
+/* Estilos para tablas de cuentas */
+.accounts-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.accounts-table th,
+.accounts-table td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-table);
+}
+
+/* Ajustar anchos específicos de columnas */
+.accounts-table th:nth-child(1), /* Nro. Cuenta */
+.accounts-table td:nth-child(1) {
+  width: 18%;
+}
+
+.accounts-table th:nth-child(2), /* Beneficiario */
+.accounts-table td:nth-child(2) {
+  width: 15%;
+}
+
+.accounts-table th:nth-child(3), /* Entidad financiera */
+.accounts-table td:nth-child(3) {
+  width: 20%; /* +10px de ancho */
+}
+
+.accounts-table th:nth-child(4), /* Tipo de cuenta */
+.accounts-table td:nth-child(4) {
+  width: 8%; /* -10px de ancho */
+}
+
+.accounts-table th:nth-child(5), /* Email */
+.accounts-table td:nth-child(5) {
+  width: 15%;
+}
+
+.accounts-table th:nth-child(6), /* Acciones */
+.accounts-table td:nth-child(6) {
+  width: 10%;
+}
+
+/* ========================================= */
+/* RESPONSIVE DESIGN - MOBILE FIRST         */
+/* ========================================= */
+
+/* Media Query para tablets y móviles grandes (max-width: 768px) */
+@media screen and (max-width: 768px) {
+    
+    /* ===== FORZAR ANCHO COMPLETO ===== */
+    * {
+        box-sizing: border-box;
+    }
+    
+    html, body {
+        width: 100%;
+        max-width: 100vw;
+        overflow-x: hidden;
+        margin: 0 !important;
+        padding: 0 !important;
+        zoom: 1 !important;
+    }
+    
+    /* ===== LAYOUT PRINCIPAL ===== */
+    .dashboard {
+        flex-direction: column;
+        width: 100vw !important;
+        max-width: 100vw !important;
+        overflow-x: hidden !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        padding-left: 0 !important;
+    }
+    
+    /* ===== SIDEBAR MÓVIL ===== */
+    .sidebar {
+        position: fixed !important;
+        top: 0 !important;
+        left: -100% !important;
+        width: 280px !important;
+        height: 100vh !important;
+        min-height: 100vh !important;
+        background: var(--primary-color) !important;
+        transition: left 0.3s ease-in-out !important;
+        z-index: 9999 !important;
+        overflow-y: auto !important;
+        box-shadow: 2px 0 10px rgba(0,0,0,0.3) !important;
+        margin-top: 0 !important;
+        padding: 0 !important;
+        padding-top: 20px !important;
+    }
+    
+    .sidebar::before {
+        content: '';
+        display: block;
+        width: 80%;
+        height: 80px;
+        background-image: url('../assets/logo.png');
+        background-size: contain;
+        background-repeat: no-repeat;
+        background-position: center;
+        margin-bottom: 20px;
+        padding: 0 30px;
+        box-sizing: border-box;
+    }
+    
+    .sidebar.mobile-open {
+        left: 0 !important;
+    }
+    
+    .sidebar-menu {
+        padding: 0 0 20px !important;
+        flex-direction: column !important;
+        gap: 0 !important;
+    }
+    
+    .sidebar-menu li {
+        width: 100% !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+    }
+    
+    .sidebar-menu a {
+        padding: 18px 25px !important;
+        font-size: 16px !important;
+        justify-content: flex-start !important;
+        gap: 15px !important;
+        border-radius: 0 !important;
+        color: white !important;
+    }
+    
+    .sidebar-menu a:hover {
+        background-color: rgba(255, 255, 255, 0.1) !important;
+    }
+    
+    .sidebar-menu a.active {
+        background-color: white !important;
+        color: var(--primary-color) !important;
+    }
+    
+    .sidebar-menu a img {
+        filter: brightness(0) invert(1) !important;
+    }
+    
+    .sidebar-menu a.active img {
+        filter: invert(36%) sepia(16%) saturate(2004%) hue-rotate(189deg) brightness(92%) contrast(91%) !important;
+    }
+    
+    /* ===== MAIN CONTENT ===== */
+    .main-content {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100vw !important;
+        max-width: 100vw !important;
+        min-height: 100vh;
+        overflow-x: hidden;
+    }
+    
+    /* ===== HEADER ===== */
+    .header {
+        padding: 8px 10px !important;
+        flex-wrap: nowrap;
+        gap: 6px;
+        position: sticky;
+        top: 0;
+        left: 0 !important;
+        right: 0 !important;
+        z-index: 999;
+        background: white;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        width: 100vw !important;
+        max-width: 100vw !important;
+        margin: 0 !important;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-sizing: border-box;
+        min-height: 50px !important;
+        height: auto !important;
+    }
+    
+    /* Botón menú dentro del header */
+    .mobile-menu-btn {
+        position: relative !important;
+        top: auto !important;
+        left: auto !important;
+        margin: 0;
+        flex-shrink: 0;
+    }
+    
+    .logo {
+        flex: 0;
+        display: none !important;
+        justify-content: center;
+        align-items: center;
+    }
+    
+    .logo img {
+        height: 30px !important;
+        content: url('../assets/logo-title.ico');
+    }
+    
+    .user-profile {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+        flex: 1;
+        justify-content: center;
+        background-color: white;
+        padding: 8px 10px;
+        border-radius: 6px;
+        margin-left: auto;
+        margin-right: 0;
+        position: relative;
+    }
+    
+    /* Ocultar nombre y rol del usuario */
+    .user-info {
+        display: none !important;
+    }
+    
+    .user-avatar {
+        width: 34px !important;
+        height: 34px !important;
+        font-size: 13px !important;
+        margin-left: -50px;
+    }
+    
+    /* Botón de logout más compacto */
+    .logout-button {
+        padding: 6px !important;
+        width: 34px !important;
+        height: 34px !important;
+        flex-shrink: 0;
+        margin-left: auto;
+        background: transparent !important;
+        position: absolute !important;
+        right: 10px !important;
+        top: 50% !important;
+        transform: translateY(-50%) !important;
+    }
+    
+    .logout-button img {
+        width: 30px !important;
+        height: 30px !important;
+    }
+    
+    /* ===== CONTENEDOR DE CONTENIDO ===== */
+    .content-container {
+        padding: 20px 15px;
+    }
+    
+    /* ===== BOTÓN MENÚ HAMBURGUESA (ya definido arriba en header) ===== */
+    .mobile-menu-btn {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        background: transparent !important;
+        color: var(--primary-color);
+        border: none;
+        width: auto !important;
+        height: auto !important;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 24px;
+        font-weight: bold;
+        box-shadow: none !important;
+        transition: all 0.3s ease;
+        padding: 0 8px !important;
+    }
+    
+    .mobile-menu-btn:hover {
+        background: var(--hover-gradient);
+        transform: scale(1.05);
+    }
+    
+    .mobile-menu-btn:active {
+        transform: scale(0.95);
+    }
+    
+    /* ===== OVERLAY MÓVIL ===== */
+    .mobile-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        z-index: 9998;
+        backdrop-filter: blur(2px);
+    }
+    
+    .mobile-overlay.active {
+        display: block;
+    }
+    
+    /* ===== BOTÓN DE CONFIGURACIÓN MÓVIL ===== */
+    .config-btn {
+        width: 50px !important;
+        height: 50px !important;
+        bottom: 15px !important;
+        right: 15px !important;
+    }
+    
+    .config-btn img {
+        width: 28px !important;
+        height: 28px !important;
+    }
+    
+    /* ===== PANEL DE CONFIGURACIÓN MÓVIL ===== */
+    .config-panel {
+        width: 85% !important;
+        max-width: 320px !important;
+        right: -85% !important;
+    }
+    
+    .config-panel.active {
+        right: 0 !important;
+    }
+    
+    .config-header {
+        padding: 12px 15px !important;
+    }
+    
+    .config-header button {
+        font-size: 2rem !important;
+        margin-right: 10px !important;
+    }
+    
+    .config-content {
+        padding: 12px !important;
+    }
+    
+    .config-section {
+        margin-bottom: 18px !important;
+    }
+    
+    .config-section h3 {
+        font-size: 15px !important;
+        margin-bottom: 8px !important;
+    }
+    
+    .options {
+        gap: 6px !important;
+        flex-direction: column !important;
+    }
+    
+    .option {
+        padding: 12px !important;
+        font-size: 14px !important;
+        flex-direction: row !important;
+        justify-content: flex-start !important;
+        gap: 10px !important;
+    }
+    
+    .option .icon {
+        width: 24px !important;
+        height: 24px !important;
+    }
+    
+    /* ===== MAIN CONTENT ===== */
+    .main-content {
+        width: 100%;
+        max-width: 100vw;
+        overflow-x: hidden;
+        padding: 0;
+       
+        margin: 0;
+    }
+    
+    /* ===== OCULTAR INFORMACIÓN DE CONEXIÓN EN MÓVIL ===== */
+    .conexion-info {
+        display: none !important;
+    }
+    
+    /* ===== DASHBOARD - CONTENIDO EN COLUMNA ===== */
+    .content-wrapper {
+        margin: 0 !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        margin-top: 10px !important;
+        padding: 8px !important;
+        padding-left: 8px !important;
+        padding-right: 8px !important;
+        border-radius: 0 !important;
+        display: grid;
+        grid-template-columns: 0.9fr 1.0fr;
+        grid-template-rows: auto auto;
+        gap: 6px;
+        width: 100vw !important;
+        max-width: 100vw !important;
+        overflow-x: hidden !important;
+        box-sizing: border-box !important;
+    }
+    
+    /* Columna izquierda: cuentas (2 filas) */
+    .accounts-container {
+        grid-column: 1 !important;
+        grid-row: 1 / 2 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 40px !important;
+        grid-template-columns: 1fr !important;
+    }
+    
+    .account-card {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 10px 8px !important;
+        font-size: 12px !important;
+        cursor: pointer !important;
+        pointer-events: auto !important;
+        position: relative !important;
+        z-index: 1 !important;
+    }
+    
+    .account-card .account-type {
+        font-size: 10px !important;
+        margin-bottom: 3px !important;
+    }
+    
+    .account-card .account-number {
+        font-size: 9px !important;
+        margin-bottom: 5px !important;
+    }
+    
+    .account-card .account-balance {
+        font-size: 16px !important;
+        margin: 5px 0 !important;
+    }
+    
+    /* Contenedor de detalles - cambiamos a grid también */
+    .account-details-container {
+        grid-column: 1 / 3 !important;
+        grid-row: 1 / 3 !important;
+        display: grid !important;
+        grid-template-columns: 0.9fr 1.0fr !important;
+        grid-template-rows: auto auto !important;
+        gap: 6px !important;
+        max-width: 100% !important;
+        overflow: hidden !important;
+        margin-top: 0 !important;
+    }
+    
+    /* Info de cuenta en columna derecha, fila 1 */
+    .account-info-panel {
+        grid-column: 2;
+        grid-row: 1;
+        width: 100% !important;
+        margin: 0 !important;
+        height: fit-content;
+        padding: 8px !important;
+        overflow: hidden !important;
+        box-sizing: border-box !important;
+    }
+    
+    .account-info-panel h2 {
+        font-size: 13px !important;
+        margin-bottom: 8px !important;
+    }
+    
+    .account-info-panel .detail-item {
+        padding: 5px 0 !important;
+        font-size: 10px !important;
+        margin-bottom: 4px !important;
+    }
+    
+    .account-info-panel .detail-label {
+        font-size: 9px !important;
+        margin-bottom: 2px !important;
+    }
+    
+    .account-info-panel .detail-value {
+        font-size: 11px !important;
+    }
+    
+    /* Transacciones debajo ocupando todo el ancho (fila 2, columnas 1-2) */
+    .transactions {
+        grid-column: 1 / 3 !important;
+        grid-row: 2 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin-top: 20px !important;
+        padding: 8px !important;
+        overflow-x: auto !important;
+        box-sizing: border-box !important;
+        -webkit-overflow-scrolling: touch !important;
+    }
+    
+    .transactions-header {
+        margin-bottom: 8px !important;
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+    }
+    
+    .transactions-header h2 {
+        font-size: 13px !important;
+    }
+    
+    .transactions-header .ver-todas {
+        font-size: 10px !important;
+    }
+    
+    .transactions-table {
+        width: 100% !important;
+        min-width: 100% !important;
+        font-size: 11px !important;
+        border-collapse: collapse !important;
+        table-layout: auto !important;
+        box-sizing: border-box !important;
+    }
+    
+    .transactions-table tbody {
+        width: 100% !important;
+    }
+    
+    .transactions-table tr {
+        width: 100% !important;
+        display: table-row !important;
+    }
+    
+    .transactions-table td {
+        padding: 7px 4px !important;
+        font-size: 10px !important;
+        vertical-align: middle !important;
+        border-bottom: 1px solid #eee !important;
+    }
+    
+    /* Fecha - más compacta */
+    .transactions-table td:nth-child(1) {
+        font-size: 8px !important;
+        max-width: 65px !important;
+        word-break: break-word !important;
+        line-height: 1.3 !important;
+    }
+    
+    /* Descripción */
+    .transactions-table td:nth-child(2) {
+        font-size: 10px !important;
+        max-width: 90px !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+    }
+    
+    /* Flecha */
+    .transactions-table td:nth-child(3) {
+        text-align: center !important;
+        width: 30px !important;
+        padding: 4px !important;
+    }
+    
+    .transactions-table td:nth-child(3) span {
+        font-size: 16px !important;
+        line-height: 1 !important;
+    }
+    
+    /* Monto */
+    .transactions-table td:nth-child(4) {
+        font-size: 11px !important;
+        text-align: right !important;
+        white-space: nowrap !important;
+        font-weight: 600 !important;
+        padding-right: 6px !important;
+    }
+    
+    /* ===== DASHBOARD - TARJETAS ===== */
+    .cards-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+    
+    .card,
+    .account-card {
+        padding: 20px 15px;
+        margin-bottom: 0;
+    }
+    
+    .card h3 {
+        font-size: 16px;
+    }
+    
+    .balance {
+        font-size: 26px;
+    }
+    
+    /* ===== TABLAS MÓVILES ===== */
+    .table-container,
+    .accounts-table-container {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        margin: 0 -15px 20px;
+        padding: 0 15px;
+    }
+    
+    .accounts-table,
+    .transactions-table {
+        min-width: 700px;
+        font-size: 13px;
+    }
+    
+    .accounts-table th,
+    .accounts-table td,
+    .transactions-table th,
+    .transactions-table td {
+        padding: 10px 8px;
+        white-space: nowrap;
+    }
+    
+    /* ===== BOTONES DE ACCIÓN ===== */
+    .action-buttons {
+        flex-direction: column;
+        gap: 6px;
+        min-width: 100px;
+    }
+    
+    .action-button {
+        padding: 8px 10px;
+        font-size: 12px;
+        width: 100%;
+        justify-content: center;
+        gap: 5px;
+    }
+    
+    .action-button img {
+        width: 16px;
+        height: 16px;
+    }
+    
+    /* ===== FORMULARIOS ===== */
+    .form-container {
+        padding: 20px 15px;
+        margin: 15px;
+        border-radius: 12px;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-control,
+    .form-select {
+        padding: 14px 15px;
+        font-size: 16px; /* Evita zoom automático en iOS */
+    }
+    
+    .form-row {
+        flex-direction: column;
+        gap: 20px;
+    }
+    
+    .form-col,
+    .form-col-2 {
+        width: 100%;
+        flex: none;
+    }
+    
+    /* Radio buttons y checkboxes más grandes */
+    .radio-group,
+    .checkbox-group {
+        gap: 15px;
+    }
+    
+    input[type="radio"],
+    input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+    }
+    
+    /* ===== BOTONES PRINCIPALES ===== */
+    .btn-primary,
+    .btn-secondary,
+    .btn-danger {
+        padding: 15px 20px;
+        font-size: 16px;
+        width: 100%;
+        margin-bottom: 10px;
+    }
+    
+    .button-group {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .button-group .btn-primary,
+    .button-group .btn-secondary {
+        width: 100%;
+    }
+    
+    /* ===== MODALES ===== */
+    .modal-content {
+        width: 95%;
+        max-width: 450px;
+        margin: 20px auto;
+        max-height: 90vh;
+        overflow-y: auto;
+        border-radius: 12px;
+    }
+    
+    .modal-header {
+        padding: 20px 15px;
+    }
+    
+    .modal-body {
+        padding: 20px 15px;
+    }
+    
+    .modal-footer {
+        padding: 15px;
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .modal-footer button {
+        width: 100%;
+    }
+    
+    /* ===== STEPPER ===== */
+    .stepper {
+        padding: 15px 10px;
+        gap: 8px;
+        overflow-x: auto;
+    }
+    
+    .stepper-dot {
+        width: 35px;
+        height: 35px;
+        font-size: 14px;
+        flex-shrink: 0;
+    }
+    
+    .stepper-line {
+        height: 2px;
+        min-width: 30px;
+        flex: 1;
+    }
+    
+    /* ===== LOGIN Y TWO FACTOR ===== */
+    .login-container,
+    .twofactor-container {
+        width: 90%;
+        max-width: 380px;
+        padding: 0;
+        margin: 10px auto;
+    }
+    
+    .login-box {
+        padding: 20px 15px;
+        border-radius: 12px;
+    }
+    
+    .bank-logo {
+        max-width: 180px !important;
+        margin-bottom: 10px !important;
+        margin-top: 10px !important;
+    }
+    
+    .login-container h2,
+    .twofactor-container h2,
+    .login-box h1 {
+        font-size: 18px !important;
+        margin-bottom: 15px !important;
+    }
+    
+    .login-body {
+        padding: 10px;
+    }
+    
+    /* ===== ESTILOS RESPONSIVOS DE BOTONES ACTIVAR/DESBLOQUEAR ===== */
+    .transfer-type-selector {
+        display: flex !important;
+        justify-content: center !important;
+        gap: 60px !important;
+        margin-top: 5px !important;
+        padding: 0px !important;
+        transition: all 0.3s ease !important;
+        flex-wrap: wrap !important;
+    }
+    
+    .transfer-option {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        border: 1px solid rgb(200, 200, 200) !important;
+        background-color: white !important;
+        border-radius: 12px !important;
+        padding: 12px !important;
+        cursor: pointer !important;
+        transition: all 0.3s ease !important;
+        width: 110px !important;
+        flex: 0 1 auto !important;
+    }
+    
+    .transfer-option .transfer-icon {
+        background: none !important;
+        width: 60px !important;
+        height: 25px !important;
+        border-radius: 8px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        margin-bottom: 8px !important;
+        transition: all 0.3s ease !important;
+    }
+    
+    .transfer-option .transfer-icon img {
+        width: 30px !important;
+        height: 30px !important;
+    }
+    
+    .transfer-option span {
+        color: var(--text-color) !important;
+        font-weight: 400 !important;
+        font-size: 0.85rem !important;
+        text-align: center !important;
+        transition: all 0.3s ease !important;
+        line-height: 1.2 !important;
+    }
+    
+    .transfer-option:hover {
+        background-color: var(--background-color) !important;
+    }
+    
+    .powered-by {
+        font-size: 10px !important;
+        margin-top: 12px !important;
+        text-align: center !important;
+    }
+
+    /* Header de twofactor pegado arriba y centrado */
+    body:has(.twofactor-container) .header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        padding: 12px 20px;
+        margin: 0;
+        justify-content: center;
+    }
+    
+    body:has(.twofactor-container) .logo {
+        flex: none;
+        text-align: center;
+    }
+    
+    /* Ajustar contenido debajo del header fijo */
+    body:has(.twofactor-container) {
+        padding-top: 80px;
+    }
+    
+    /* Inputs más compactos */
+    .login-box .form-group {
+        margin-bottom: 10px !important;
+    }
+    
+    .login-box .form-input,
+    .login-box .form-control {
+        padding: 8px 10px !important;
+        font-size: 13px !important;
+        height: 38px !important;
+    }
+    
+    .login-box .form-input::placeholder,
+    .login-box .form-control::placeholder {
+        font-size: 12px !important;
+    }
+    
+    .login-box .field-label,
+    .login-box label {
+        font-size: 12px !important;
+        margin-bottom: 4px !important;
+    }
+    
+    /* Botón del login más pequeño */
+    .login-box .btn-primary {
+        padding: 10px 15px !important;
+        font-size: 15px !important;
+    }
+    
+    /* Botones de twofactor simétricos */
+    .twofactor-container .btn-primary,
+    .twofactor-container .btn-secondary {
+        padding: 10px 15px !important;
+        font-size: 15px !important;
+        height: 42px !important;
+        width: 100% !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+    
+    /* Toggle de contraseña más pequeño */
+    .password-toggle {
+        width: 30px !important;
+        height: 30px !important;
+        right: 8px !important;
+        top: 4px !important;
+    }
+    
+    .password-toggle img {
+        width: 22px !important;
+        height: 22px !important;
+    }
+    
+    /* Error message más pequeño */
+    .error-message,
+    .field-error {
+        font-size: 11px !important;
+    }
+    
+    /* Links del login más pequeños */
+    .login-box a,
+    .login-container a,
+    .twofactor-container a {
+        font-size: 11px !important;
+    }
+    
+    /* Código de verificación más compacto */
+    .code-inputs {
+        gap: 6px !important;
+        margin: 10px 0 !important;
+        padding-top: 8px !important;
+    }
+    
+    .code-input {
+        width: 45px !important;
+        height: 50px !important;
+        font-size: 22px !important;
+        border-width: 2px !important;
+    }
+    
+    .twofactor-container .code-input {
+        width: 48px !important;
+        height: 52px !important;
+        font-size: 24px !important;
+    }
+    
+    /* Textos y párrafos del twofactor */
+    .login-box p,
+    .twofactor-container p {
+        font-size: 11px !important;
+        line-height: 1.4 !important;
+        margin: 8px 0 !important;
+    }
+    
+    /* Remember me checkbox */
+    .remember-me,
+    .form-check {
+        font-size: 11px !important;
+    }
+    
+    /* Email notification en twofactor */
+    .email-notification {
+        padding: 8px 10px !important;
+        font-size: 10px !important;
+        margin: 8px 0 !important;
+        max-width: 280px !important;
+    }
+    
+    .email-notification-title {
+        font-size: 11px !important;
+    }
+    
+    .email-notification-body {
+        font-size: 10px !important;
+    }
+    
+    .verification-code {
+        font-size: 14px !important;
+        padding: 6px !important;
+        margin: 8px 0 !important;
+    }
+    
+    /* Resend code link */
+    .resend-code {
+        font-size: 11px !important;
+        margin-top: 10px !important;
+    }
+    
+    /* ===== ALERTAS ===== */
+    .alert {
+        margin: 10px 15px;
+        padding: 12px 15px;
+        font-size: 14px;
+    }
+    
+    /* ===== OPCIONES DE CUENTA ===== */
+    .account-options {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        margin: 15px;
+    }
+    
+    .account-option {
+        padding: 18px 15px;
+        font-size: 15px;
+    }
+    
+    /* ===== TRANSFERENCIAS - VISTA ÉXITO ===== */
+    .success-content {
+        padding: 20px 15px;
+    }
+    
+    .success-header {
+        margin-bottom: 25px;
+    }
+    
+    .success-icon {
+        width: 70px;
+        height: 70px;
+        font-size: 35px;
+    }
+    
+    .success-details {
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .success-card {
+        width: 100%;
+        padding: 15px;
+    }
+    
+    .success-row {
+        flex-direction: column;
+        gap: 15px;
+        align-items: stretch;
+    }
+    
+    .success-amount-box {
+        width: 100%;
+    }
+    
+    /* ===== PDF PREVIEW MODAL ===== */
+    .pdf-preview-modal .modal-content {
+        width: 100%;
+        height: 100vh;
+        max-width: none;
+        margin: 0;
+        border-radius: 0;
+    }
+    
+    .pdf-preview-header {
+        padding: 15px;
+    }
+    
+    .pdf-preview-frame {
+        width: 100%;
+        height: calc(100vh - 70px);
+    }
+    
+    /* ===== CONFIRMACIÓN DE TRANSFERENCIA ===== */
+    .confirmation-content,
+    .security-content {
+        padding: 20px 15px;
+    }
+    
+    .transfer-summary {
+        padding: 15px;
+    }
+    
+    .summary-row {
+        flex-direction: column;
+        gap: 15px;
+        align-items: stretch;
+    }
+    
+    .summary-box {
+        width: 100%;
+    }
+    
+    /* ===== SEGURIDAD - CÓDIGO ===== */
+    .code-inputs {
+        gap: 8px;
+        justify-content: center;
+    }
+    
+    .code-input {
+        width: 45px;
+        height: 55px;
+        font-size: 22px;
+    }
+    
+    /* ===== SERVICIOS - LISTA ===== */
+    .services-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+    
+    .service-card {
+        padding: 15px;
+    }
+    
+    /* ===== DETALLES DE CUENTA ===== */
+    .detail-row {
+        flex-direction: column;
+        gap: 5px;
+        align-items: flex-start;
+        padding: 12px 0;
+    }
+    
+    .detail-label {
+        font-size: 13px;
+    }
+    
+    .detail-value {
+        font-size: 15px;
+    }
+    
+    /* ===== OCULTAR ELEMENTOS ===== */
+    .desktop-only {
+        display: none !important;
+    }
+}
