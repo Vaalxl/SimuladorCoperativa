@@ -1,0 +1,243 @@
+{
+  "_lienzo": {
+    "ancho_src": 1806,
+    "alto_src": 1559,
+    "ancho_capa": 640,
+    "alto_capa": 552,
+    "orden": [
+      "sombra",
+      "ala-atras-mano",
+      "ala-atras-brazo",
+      "capa-punta",
+      "capa",
+      "pata-izq",
+      "pata-der",
+      "cuerpo",
+      "escudo",
+      "ala-frente-mano",
+      "ala-frente-brazo",
+      "bufanda",
+      "cabeza",
+      "ojo-cerca",
+      "pico",
+      "ojo-lejos",
+      "ceja-cerca",
+      "ceja-lejos"
+    ],
+    "nota": "transform-origin = x_pct% y_pct% sobre el lienzo completo (todas las capas comparten lienzo)"
+  },
+  "hombro-frente": {
+    "x_pct": 43.3,
+    "y_pct": 39.13,
+    "x_src": 782,
+    "y_src": 610,
+    "mueve": [
+      "ala-frente-brazo",
+      "ala-frente-mano"
+    ]
+  },
+  "muneca-frente": {
+    "x_pct": 18.72,
+    "y_pct": 32.39,
+    "x_src": 338,
+    "y_src": 505,
+    "radio_articulacion_src": 112,
+    "mueve": [
+      "ala-frente-mano"
+    ]
+  },
+  "hombro-atras": {
+    "x_pct": 79.07,
+    "y_pct": 41.05,
+    "x_src": 1428,
+    "y_src": 640,
+    "mueve": [
+      "ala-atras-brazo",
+      "ala-atras-mano"
+    ]
+  },
+  "muneca-atras": {
+    "x_pct": 90.37,
+    "y_pct": 41.69,
+    "x_src": 1632,
+    "y_src": 650,
+    "radio_articulacion_src": 128,
+    "mueve": [
+      "ala-atras-mano"
+    ]
+  },
+  "sujecion-capa": {
+    "x_pct": 43.74,
+    "y_pct": 44.9,
+    "x_src": 790,
+    "y_src": 700,
+    "mueve": [
+      "capa",
+      "capa-punta"
+    ]
+  },
+  "pliegue-capa": {
+    "x_pct": 21.59,
+    "y_pct": 57.09,
+    "x_src": 390,
+    "y_src": 890,
+    "radio_articulacion_src": 95,
+    "mueve": [
+      "capa-punta"
+    ]
+  },
+  "cuello": {
+    "x_pct": 60.35,
+    "y_pct": 41.24,
+    "x_src": 1090,
+    "y_src": 643,
+    "mueve": [
+      "cabeza",
+      "ojo-cerca",
+      "ceja-cerca",
+      "pico",
+      "ojo-lejos",
+      "ceja-lejos"
+    ]
+  },
+  "centro-escudo": {
+    "x_pct": 58.47,
+    "y_pct": 56.57,
+    "x_src": 1056,
+    "y_src": 882,
+    "mueve": [
+      "escudo"
+    ],
+    "nota": "contra-volteo: la P no se invierte"
+  },
+  "cadera-izq": {
+    "x_pct": 33.55,
+    "y_pct": 78.26,
+    "x_src": 606,
+    "y_src": 1220,
+    "radio_muslo_src": 33,
+    "mueve": [
+      "pata-izq"
+    ]
+  },
+  "cadera-der": {
+    "x_pct": 54.15,
+    "y_pct": 67.09,
+    "x_src": 978,
+    "y_src": 1046,
+    "radio_muslo_src": 40,
+    "mueve": [
+      "pata-der"
+    ]
+  },
+  "centro-ojo-lejos": {
+    "x_pct": 73.81,
+    "y_pct": 25.59,
+    "x_src": 1333,
+    "y_src": 399,
+    "mueve": [
+      "ojo-lejos"
+    ],
+    "perfil": {
+      "escala_x": 1.064,
+      "escala_y": 1.12,
+      "dx_src": 10,
+      "dy_src": 12,
+      "translate_pct": [
+        0.55,
+        0.77
+      ]
+    }
+  },
+  "centro-ojo-cerca": {
+    "x_pct": 59.44,
+    "y_pct": 31.94,
+    "x_src": 1073,
+    "y_src": 498,
+    "mueve": [
+      "ojo-cerca"
+    ],
+    "perfil": {
+      "dx_src": 110,
+      "escala_x": 0.5,
+      "opacidad": 0,
+      "translate_pct": [
+        6.09,
+        0.0
+      ]
+    }
+  },
+  "pico": {
+    "x_pct": 69.88,
+    "y_pct": 33.93,
+    "x_src": 1262,
+    "y_src": 529,
+    "mueve": [
+      "pico"
+    ],
+    "perfil": {
+      "dx_src": 190,
+      "dy_src": -10,
+      "translate_pct": [
+        10.52,
+        -0.64
+      ]
+    }
+  },
+  "ceja-cerca": {
+    "x_pct": 59.44,
+    "y_pct": 31.94,
+    "x_src": 1073,
+    "y_src": 498,
+    "mueve": [
+      "ceja-cerca"
+    ],
+    "perfil": {
+      "dx_src": 110,
+      "escala_x": 0.5,
+      "opacidad": 0,
+      "nota": "mismo movimiento que su ojo (pivote = centro del ojo cercano)",
+      "translate_pct": [
+        6.09,
+        0.0
+      ]
+    }
+  },
+  "ceja-lejos": {
+    "x_pct": 68.66,
+    "y_pct": 21.17,
+    "x_src": 1240,
+    "y_src": 330,
+    "mueve": [
+      "ceja-lejos"
+    ],
+    "perfil": {
+      "dx_src": 0,
+      "dy_src": 20,
+      "rot": -18,
+      "escala_x": 0.85,
+      "escala_y": 1.0,
+      "nota": "gira hacia atrás sobre la raíz de la ceja; el penacho se inclina hacia la nuca",
+      "translate_pct": [
+        0.0,
+        1.28
+      ]
+    }
+  },
+  "centro-cuerpo": {
+    "x_pct": 61.0,
+    "y_pct": 62.0,
+    "x_src": 1101,
+    "y_src": 966,
+    "mueve": [
+      "inclina (cabeceo de todo el cuerpo)"
+    ]
+  },
+  "eje-volteo": {
+    "x_pct": 61.18,
+    "y_pct": 50.0,
+    "x_src": 1105,
+    "y_src": 779,
+    "nota": "transform-origin del scaleX(-1): punto medio entre hombros, el cuerpo no salta al voltear"
+  }
+}

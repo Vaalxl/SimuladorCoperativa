@@ -1,30 +1,38 @@
 /**
- * GuiaBuho: guía de bienvenida paso a paso con el búho de LudoLab.
+ * GuiaBuho: guía de bienvenida con el búho de LudoLab (Ludo).
  *
  * JS vanilla (script clásico, sin dependencias ni CDN). Expone window.GuiaBuho.
  *
- * Uso básico:
- *   var guia = GuiaBuho.crear({
- *       id: 'dashboard',                       // identifica la guía (y su clave de localStorage)
- *       usuario: 'ana',                        // opcional: una guía vista por usuario
- *       buho: '../assets/guia/buho-ludolab.png',
- *       pasos: [
- *           { titulo: 'Hola', texto: 'Sin selector = paso centrado.' },
- *           { selector: '#menu', titulo: 'Menú', texto: '...', posicion: 'derecha' }
- *       ]
- *   });
- *   guia.iniciarSiPendiente();   // sale solo la primera vez
- *   guia.iniciar();              // la lanza siempre (botón "Ver la guía otra vez")
- *   guia.reiniciar();            // borra la clave: volverá a salir sola
+ * Dos modos de guía:
+ *   modo: 'modal' (por defecto)  Superposición oscura con recorte, foco atrapado, fondo inerte.
+ *                                Es el modo de la pantalla principal (Posición consolidada).
+ *   modo: 'no-bloqueante'        Sin máscara, sin superposición, sin bloquear clics y sin atrapar el
+ *                                foco: solo un anillo alrededor del elemento y un globo junto a él.
+ *                                Se puede escribir en los campos mientras la guía está abierta.
+ *                                Es el modo de la pantalla de inicio de sesión.
  *
- * Seguridad: todo el contenido se construye con createElement/textContent.
- * Nunca se usa innerHTML ni se interpretan los textos como HTML.
+ * Además del recorrido ofrece, para el modo no bloqueante:
+ *   mostrarIndicador()     botón pequeño «¿Primera vez? Le ayudo» (no abre el aviso solo)
+ *   preguntarSiEsNuevo()   aviso «¿Es usted nuevo?» (Promise: 'si' | 'no' | 'cerrado');
+ *                          se abre solo al pulsar el indicador (clic, Entrar o Espacio)
+ *   asistente              botón fijo de Ludo (esquina inferior izquierda) que repite la guía,
+ *                          con vuelo de aterrizaje (sin vuelo si prefers-reduced-motion)
+ *   mostrarAyuda()         ayuda de Ludo junto a un campo
+ *   GuiaBuho.contadorErrores()  contador de errores por campo (solo números, en sessionStorage)
+ *
+ * Seguridad y privacidad:
+ *   - Todo el contenido se construye con createElement/textContent. Nunca se usa innerHTML.
+ *   - El componente nunca lee el valor de un campo (ni siquiera el de la contraseña).
+ *   - localStorage guarda solo {estado, fecha} bajo la clave guiaBuho:v1:<id>[:<resumen>].
+ *     El usuario no se guarda en claro: la clave lleva 16 hex de SHA-256 (hallazgo B-02).
+ *   - GuiaBuho.limpiarStorageConservandoGuia() solo conserva claves y valores con esa forma (hallazgo B-01).
  */
 (function (global) {
     'use strict';
 
     var PREFIJO = 'guiaBuho:';
     var VERSION = 'v1';
+    var ESTADOS = ['completada', 'saltada', 'declinada'];
     var MARGEN = 12;      // px mínimos entre el globo y el borde de la pantalla
     var SEPARACION = 16;  // px entre el elemento resaltado y el globo
     var RELLENO = 8;      // px de aire alrededor del elemento resaltado
@@ -37,18 +45,32 @@
         siguiente: 'Siguiente',
         terminar: 'Terminar',
         saltar: 'Saltar guía',
-        confirmarTitulo: '¿Quieres salir de la guía?',
-        confirmarTexto: 'Podrás verla otra vez cuando quieras con el botón «Ver la guía otra vez».',
+        irAlCampo: 'Ir al campo',
+        confirmarTitulo: '¿Desea salir de la guía?',
+        confirmarTexto: 'Podrá verla otra vez cuando desee con el botón «Ver la guía otra vez».',
         confirmarSalir: 'Sí, salir',
         confirmarSeguir: 'Seguir con la guía',
         reabrir: 'Ver la guía otra vez',
-        anuncioFin: 'Guía terminada. Puedes verla otra vez con el botón «Ver la guía otra vez».',
-        anuncioSalto: 'Guía cerrada. Puedes verla otra vez con el botón «Ver la guía otra vez».'
+        anuncioFin: 'Guía terminada. Puede verla otra vez con el botón «Ver la guía otra vez».',
+        anuncioSalto: 'Guía cerrada. Puede verla otra vez con el botón «Ver la guía otra vez».',
+        asistenteEtiqueta: 'Ludo, asistente: ver la guía',
+        asistenteNombre: 'Ver la guía',
+        asistenteMensaje: 'Aquí estaré por si tiene dudas.',
+        avisoTitulo: '¿Es nuevo en el simulador?',
+        avisoTexto: 'Si quiere, Ludo le acompaña campo por campo para entrar. La pantalla no cambia y puede escribir cuando quiera.',
+        avisoSi: 'Sí, acompáñeme',
+        avisoNo: 'No, ya lo conozco',
+        indicadorTexto: '¿Primera vez? Le ayudo',
+        ayudaCerrar: 'Entendido',
+        ayudaProgreso: 'Ayuda de Ludo',
+        introTitulo: 'Le damos la bienvenida',
+        introTexto: 'Aquí puede practicar sin riesgo: no se mueve dinero real.',
+        introSaltar: 'Saltar intro'
     };
 
     /* ---------- Almacenamiento tolerante a fallos ---------- */
-    // Si localStorage no está disponible (modo privado, política del navegador),
-    // se usa sessionStorage y, si tampoco, memoria: la guía sigue funcionando.
+    // Si el almacenamiento no está disponible (modo privado, política del navegador),
+    // se usa el otro y, si tampoco, memoria: la guía sigue funcionando.
     var memoria = {};
 
     function leer(clave) {
@@ -67,6 +89,177 @@
         try { global.localStorage.removeItem(clave); } catch (e) { /* ignorar */ }
         try { global.sessionStorage.removeItem(clave); } catch (e2) { /* ignorar */ }
         delete memoria[clave];
+    }
+
+    /* ---------- B-01: limpieza que solo conserva claves y valores válidos de la guía ---------- */
+    var RE_CLAVE_GUIA = /^guiaBuho:v1:[a-z0-9-]{1,30}(?::[0-9a-f]{16})?$/;
+    var RE_FECHA = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
+
+    function valorGuiaValido(valor) {
+        if (typeof valor !== 'string' || valor.length > 100) { return false; }
+        var dato;
+        try { dato = JSON.parse(valor); } catch (e) { return false; }
+        if (!dato || typeof dato !== 'object' || Array.isArray(dato)) { return false; }
+        var llaves = Object.keys(dato);
+        return llaves.length === 2 && llaves.indexOf('estado') >= 0 && llaves.indexOf('fecha') >= 0 &&
+            ESTADOS.indexOf(dato.estado) >= 0 &&
+            typeof dato.fecha === 'string' && RE_FECHA.test(dato.fecha);
+    }
+
+    function limpiarStorageConservandoGuia() {
+        var conservar = {};
+        try {
+            Object.keys(global.localStorage).forEach(function (k) {
+                if (!RE_CLAVE_GUIA.test(k)) { return; }
+                var v = global.localStorage.getItem(k);
+                if (valorGuiaValido(v)) { conservar[k] = v; }
+            });
+        } catch (e) { /* sin localStorage */ }
+        global.localStorage.clear();
+        Object.keys(conservar).forEach(function (k) { global.localStorage.setItem(k, conservar[k]); });
+    }
+
+    /* ---------- B-02: resumen SHA-256 del usuario (no se guarda el nombre en claro) ---------- */
+    // SHA-256 puro en JS. Es el respaldo cuando crypto.subtle no existe: crypto.subtle solo está en
+    // contextos seguros (https o http://localhost / 127.0.0.1); en http://192.168.x.x (probar desde el
+    // celular en la red local) no está. Da exactamente el mismo resumen, así que la clave no cambia.
+    function utf8(texto) {
+        if (global.TextEncoder) { return Array.prototype.slice.call(new global.TextEncoder().encode(texto)); }
+        var binario = unescape(encodeURIComponent(texto));
+        var bytes = [];
+        for (var i = 0; i < binario.length; i++) { bytes.push(binario.charCodeAt(i)); }
+        return bytes;
+    }
+
+    function sha256Respaldo(texto) {
+        var bytes = utf8(String(texto));
+        var tam = Math.pow(2, 32);
+        var k = [];
+        var h = [];
+        var i;
+        for (var candidato = 2; k.length < 64; candidato++) {
+            var compuesto = false;
+            for (var d = 2; d * d <= candidato; d++) {
+                if (candidato % d === 0) { compuesto = true; break; }
+            }
+            if (!compuesto) {
+                if (h.length < 8) { h.push((Math.pow(candidato, 0.5) * tam) | 0); }
+                k.push((Math.pow(candidato, 1 / 3) * tam) | 0);
+            }
+        }
+        function rotar(x, n) { return (x >>> n) | (x << (32 - n)); }
+        var bits = bytes.length * 8;
+        bytes.push(0x80);
+        while (bytes.length % 64 !== 56) { bytes.push(0); }
+        var alto = Math.floor(bits / tam);
+        [alto >>> 24, alto >>> 16, alto >>> 8, alto, bits >>> 24, bits >>> 16, bits >>> 8, bits].forEach(function (b) {
+            bytes.push(b & 255);
+        });
+        for (var inicio = 0; inicio < bytes.length; inicio += 64) {
+            var w = [];
+            for (i = 0; i < 16; i++) {
+                var p = inicio + i * 4;
+                w[i] = (bytes[p] << 24) | (bytes[p + 1] << 16) | (bytes[p + 2] << 8) | bytes[p + 3];
+            }
+            for (i = 16; i < 64; i++) {
+                var s0 = rotar(w[i - 15], 7) ^ rotar(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+                var s1 = rotar(w[i - 2], 17) ^ rotar(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+                w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+            }
+            var a = h[0], b = h[1], c = h[2], dd = h[3], e = h[4], f = h[5], g = h[6], hh = h[7];
+            for (i = 0; i < 64; i++) {
+                var S1 = rotar(e, 6) ^ rotar(e, 11) ^ rotar(e, 25);
+                var ch = (e & f) ^ (~e & g);
+                var t1 = (hh + S1 + ch + k[i] + w[i]) | 0;
+                var S0 = rotar(a, 2) ^ rotar(a, 13) ^ rotar(a, 22);
+                var maj = (a & b) ^ (a & c) ^ (b & c);
+                var t2 = (S0 + maj) | 0;
+                hh = g; g = f; f = e; e = (dd + t1) | 0; dd = c; c = b; b = a; a = (t1 + t2) | 0;
+            }
+            h = [(h[0] + a) | 0, (h[1] + b) | 0, (h[2] + c) | 0, (h[3] + dd) | 0,
+                (h[4] + e) | 0, (h[5] + f) | 0, (h[6] + g) | 0, (h[7] + hh) | 0];
+        }
+        return h.map(function (x) { return ('00000000' + (x >>> 0).toString(16)).slice(-8); }).join('');
+    }
+
+    function sha256(texto) {
+        var subtle = global.crypto && global.crypto.subtle;
+        if (subtle && typeof subtle.digest === 'function' && global.TextEncoder) {
+            return subtle.digest('SHA-256', new global.TextEncoder().encode(String(texto))).then(function (buf) {
+                return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+                    return ('0' + b.toString(16)).slice(-2);
+                }).join('');
+            }).catch(function () { return sha256Respaldo(texto); });
+        }
+        return Promise.resolve(sha256Respaldo(texto));
+    }
+
+    // 16 hex (64 bits) del SHA-256 de «guiaBuho|usuario normalizado». No es anonimato fuerte
+    // (un nombre corto se podría adivinar probando), solo evita dejar el nombre a la vista.
+    function resumenUsuario(usuario) {
+        var normal = String(usuario).trim().toLowerCase();
+        if (normal.normalize) { normal = normal.normalize('NFC'); }
+        return sha256('guiaBuho|' + normal).then(function (hex) { return hex.slice(0, 16); });
+    }
+
+    /* ---------- Contador de errores por campo (sessionStorage, solo números) ---------- */
+    var RE_ID_CAMPO = /^[A-Za-z][A-Za-z0-9_-]{0,39}$/;
+
+    function contadorErrores(opciones) {
+        opciones = opciones || {};
+        var clave = opciones.clave || (PREFIJO + VERSION + ':errores');
+        var umbral = Number(opciones.umbral) > 0 ? Math.floor(Number(opciones.umbral)) : 3;
+        var respaldo = '{}';
+
+        function cargar() {
+            var crudo;
+            try { crudo = global.sessionStorage.getItem(clave); } catch (e) { crudo = respaldo; }
+            var limpio = {};
+            try {
+                var dato = JSON.parse(crudo || '{}');
+                if (dato && typeof dato === 'object' && !Array.isArray(dato)) {
+                    Object.keys(dato).forEach(function (campo) {
+                        var n = dato[campo];
+                        if (RE_ID_CAMPO.test(campo) && typeof n === 'number' && n % 1 === 0 && n > 0 && n < 1000) {
+                            limpio[campo] = n;
+                        }
+                    });
+                }
+            } catch (e) { /* valor corrupto: se descarta */ }
+            return limpio;
+        }
+
+        function guardar(datos) {
+            var texto = JSON.stringify(datos);
+            respaldo = texto;
+            try { global.sessionStorage.setItem(clave, texto); } catch (e) { /* sin sessionStorage: queda en memoria */ }
+        }
+
+        return {
+            clave: clave,
+            umbral: umbral,
+            leer: cargar,
+            // Suma un error al campo. Devuelve {cuenta, alcanzado}. Al alcanzar el umbral el contador
+            // de ese campo vuelve a 0 (la ayuda sale una vez cada «umbral» errores seguidos).
+            registrar: function (idCampo) {
+                if (!RE_ID_CAMPO.test(String(idCampo))) { return { cuenta: 0, alcanzado: false }; }
+                var datos = cargar();
+                var cuenta = (datos[idCampo] || 0) + 1;
+                var alcanzado = cuenta >= umbral;
+                if (alcanzado) { delete datos[idCampo]; } else { datos[idCampo] = cuenta; }
+                guardar(datos);
+                return { cuenta: cuenta, alcanzado: alcanzado };
+            },
+            // El campo pasó la validación: se acabó la racha de ese campo.
+            reiniciarCampo: function (idCampo) {
+                var datos = cargar();
+                if (datos[idCampo]) { delete datos[idCampo]; guardar(datos); }
+            },
+            reiniciar: function () {
+                respaldo = '{}';
+                try { global.sessionStorage.removeItem(clave); } catch (e) { /* ignorar */ }
+            }
+        };
     }
 
     /* ---------- Utilidades de DOM ---------- */
@@ -100,6 +293,11 @@
         return false;
     }
 
+    function esEnfocable(nodo) {
+        return !!nodo && !nodo.disabled && typeof nodo.focus === 'function' &&
+            nodo.matches('input, select, textarea, button, a[href], [tabindex]');
+    }
+
     function contenedorDeScroll(nodo) {
         for (var actual = nodo.parentElement; actual && actual !== document.body; actual = actual.parentElement) {
             var oy = global.getComputedStyle(actual).overflowY;
@@ -129,16 +327,161 @@
         return salida;
     }
 
+    function imagenBuho(src, clase) {
+        var img = el('img', clase);
+        img.src = src;
+        img.alt = '';
+        img.setAttribute('aria-hidden', 'true');
+        return img;
+    }
+
+    // Sprite de Ludo. Con js/guia-ludo.js se monta el árbol articulado de 18 capas WebP de Rin
+    // (data-ludo-sprite="articulado"); sin él, queda el PNG estático (data-ludo-sprite="base").
+    function spriteLudo(src, claseExtra) {
+        var caja = el('span', 'guia-buho-ludo-sprite' + (claseExtra ? ' ' + claseExtra : ''));
+        if (global.GuiaLudo && typeof global.GuiaLudo.nodo === 'function') {
+            caja.setAttribute('data-ludo-sprite', 'articulado');
+            caja.appendChild(global.GuiaLudo.nodo());
+            return caja;
+        }
+        caja.setAttribute('data-ludo-sprite', 'base');
+        if (src) {
+            caja.appendChild(imagenBuho(src, 'guia-buho-ludo-sprite__capa guia-buho-ludo-sprite__capa--base'));
+        }
+        return caja;
+    }
+
+    function ludoDe(caja) {
+        return caja && caja.querySelector ? caja.querySelector('.ludo') : null;
+    }
+
+    function icono(d) {
+        var ns = 'http://www.w3.org/2000/svg';
+        var svg = document.createElementNS(ns, 'svg');
+        var path = document.createElementNS(ns, 'path');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('aria-hidden', 'true');
+        path.setAttribute('d', d);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', 'currentColor');
+        path.setAttribute('stroke-width', '2.6');
+        path.setAttribute('stroke-linecap', 'round');
+        path.setAttribute('stroke-linejoin', 'round');
+        svg.appendChild(path);
+        return svg;
+    }
+
+    var ICONO = {
+        sig: 'M5 12h13M13 6l6 6-6 6',
+        atras: 'M19 12H6M11 6l-6 6 6 6',
+        cerrar: 'M6 6l12 12M18 6L6 18',
+        ok: 'M5 12.5l4.5 4.5L19 7.5'
+    };
+
+    /* Calcula dónde poner un globo junto a un rectángulo sin salirse de la pantalla.
+       Devuelve {x, y}. En modo libre se prefieren los lados (derecha/izquierda) para no tapar
+       los campos de arriba y de abajo. */
+    function chocan(a, b, m) {
+        return !(a.x + a.w + m <= b.x || b.x + b.w + m <= a.x || a.y + a.h + m <= b.y || b.y + b.h + m <= a.y);
+    }
+
+    /* Colocación de Rin para el panel Ludo + globo (guia-login.js, recolocar()): a la derecha de la tarjeta del login
+       (o a la izquierda, o junto al campo), con el pie del panel cerca del pie del campo, sin tapar el campo ni la tarjeta. */
+    function ubicarComoRin(globo, r, rel, caja) {
+        var vw = global.innerWidth;
+        var vh = global.innerHeight;
+        var pw = globo.offsetWidth;
+        var ph = globo.offsetHeight;
+        var rr = { x: r.left - rel, y: r.top - rel, w: r.width + rel * 2, h: r.height + rel * 2 };
+        var ancla = Math.min(Math.max(56, rr.y + rr.h - ph + 40), vh - ph - 24);
+        var cands = [];
+        if (caja) { cands.push({ x: caja.x + caja.w + 24, y: ancla }, { x: caja.x - pw - 24, y: ancla }); }
+        cands.push({ x: rr.x + rr.w + 16, y: ancla });
+        for (var i = 0; i < cands.length; i++) {
+            var c = { x: cands[i].x, y: cands[i].y, w: pw, h: ph };
+            if (c.x < 8 || c.y < 48 || c.x + pw > vw - 8 || c.y + ph > vh - 24) { continue; }
+            if (chocan(c, rr, 12) || (caja && chocan(c, caja, 12))) { continue; }
+            return cands[i];
+        }
+        return null;
+    }
+
+    function ubicar(globo, r, pos, libre, rel, caja) {
+        rel = rel == null ? RELLENO : rel;
+        if (libre && r && pos !== 'centro' && globo.classList.contains('guia-buho__globo') && !globo.classList.contains('guia-buho-aviso')) {
+            var rin = ubicarComoRin(globo, r, rel, caja);
+            if (rin) { return rin; }
+        }
+        var vw = document.documentElement.clientWidth;
+        var vh = global.innerHeight;
+        var w = globo.offsetWidth;
+        var h = globo.offsetHeight;
+        if (!r || pos === 'centro') { return { x: (vw - w) / 2, y: (vh - h) / 2 }; }
+        var cajaX = r.left - rel;
+        var cajaY = r.top - rel;
+        var cajaW = r.width + rel * 2;
+        var cajaH = r.height + rel * 2;
+        var lados = {
+            abajo: vh - (cajaY + cajaH) - SEPARACION - MARGEN - h,
+            arriba: cajaY - SEPARACION - MARGEN - h,
+            derecha: vw - (cajaX + cajaW) - SEPARACION - MARGEN - w,
+            izquierda: cajaX - SEPARACION - MARGEN - w
+        };
+        var base = libre ? ['derecha', 'izquierda', 'abajo', 'arriba'] : ['abajo', 'arriba', 'derecha', 'izquierda'];
+        var orden;
+        if (lados[pos] != null) {
+            orden = [pos].concat(base.filter(function (l) { return l !== pos; }));
+        } else if (libre) {
+            orden = base;
+        } else {
+            orden = Object.keys(lados).sort(function (a, b) { return lados[b] - lados[a]; });
+        }
+        var elegido = null;
+        for (var i = 0; i < orden.length; i++) {
+            if (lados[orden[i]] >= 0) { elegido = orden[i]; break; }
+        }
+        if (elegido === 'abajo' || elegido === 'arriba') {
+            return {
+                x: limitar(cajaX + cajaW / 2 - w / 2, MARGEN, vw - w - MARGEN),
+                y: elegido === 'abajo' ? cajaY + cajaH + SEPARACION : cajaY - SEPARACION - h
+            };
+        }
+        if (elegido === 'derecha' || elegido === 'izquierda') {
+            return {
+                x: elegido === 'derecha' ? cajaX + cajaW + SEPARACION : cajaX - SEPARACION - w,
+                y: limitar(cajaY + cajaH / 2 - h / 2, MARGEN, vh - h - MARGEN)
+            };
+        }
+        // no cabe a ningún lado: se acomoda abajo al centro
+        return { x: (vw - w) / 2, y: vh - h - MARGEN };
+    }
+
+    function ponerAnillo(anillo, r, rel) {
+        rel = rel == null ? RELLENO : rel;
+        anillo.hidden = false;
+        anillo.style.left = (r.left - rel) + 'px';
+        anillo.style.top = (r.top - rel) + 'px';
+        anillo.style.width = (r.width + rel * 2) + 'px';
+        anillo.style.height = (r.height + rel * 2) + 'px';
+    }
+
     /* ---------- Componente ---------- */
     function crear(config) {
         config = config || {};
         var id = String(config.id || 'guia');
+        var libre = config.modo === 'no-bloqueante';
         var textos = copiarTextos(config.textos);
         var defPasos = Array.isArray(config.pasos) ? config.pasos : [];
         var margenSuperior = Number(config.margenSuperior) || 0;
+        var relleno = config.relleno != null && !isNaN(Number(config.relleno)) ? Number(config.relleno) : RELLENO;
+        if (config.ludo && global.GuiaLudo) { global.GuiaLudo.configurar(config.ludo); }
         var idUnico = 'guia-buho-' + (++contador);
-        var usuario = config.usuario ? String(config.usuario).trim().toLowerCase().slice(0, 60) : '';
-        var clave = PREFIJO + VERSION + ':' + id + (usuario ? ':' + usuario : '');
+        var tieneUsuario = !!(config.usuario && String(config.usuario).trim());
+        var base = PREFIJO + VERSION + ':' + id;
+        var clave = tieneUsuario ? null : base;   // con usuario, la clave se completa con el resumen (async)
+        var listo = tieneUsuario
+            ? resumenUsuario(config.usuario).then(function (resumen) { clave = base + ':' + resumen; api.clave = clave; })
+            : Promise.resolve();
 
         var activo = false;
         var confirmando = false;
@@ -147,50 +490,65 @@
         var focoPrevio = null;
         var inertados = [];
         var pendiente = 0;       // id de requestAnimationFrame
+        var ultimoRectGlobo = null;
+        var ultimoRectAviso = null;
+        var ui = null;           // DOM de la guía (solo mientras está activa)
+        var aviso = null;        // { tarjeta, resolver }
+        var intro = null;        // { envoltura, promesa, resolver, temporizador }
+        var indicador = null;    // botón «¿Primera vez? Le ayudo»
+        var opcionesIndicador = null;
+        var ayuda = null;        // { globo, anillo, nodo, pos }
+        var ayudaEnEspera = null;
+        var vuelo = null;        // vuelo en curso { terminada, saltar, cancelar }
+        var escVuelo = null;     // manejador de Esc mientras vuela
+        var indicadorSaludo = false;
+        var restaurar = null;    // qué mostrar de nuevo al cerrar la ayuda
+        var temporizadorMensaje = 0;
+        var espacioAnadido = false;
 
-        var ui = null;           // referencias al DOM de la guía (solo mientras está activa)
         var anuncio = el('div', 'guia-buho__solo-lectores');
         anuncio.setAttribute('role', 'status');
         anuncio.setAttribute('aria-live', 'polite');
         anuncio.setAttribute('aria-atomic', 'true');
         document.documentElement.appendChild(anuncio);
 
+        // Región viva única: si llegan dos avisos seguidos (< 60 ms) se leen juntos en un solo anuncio.
+        var temporizadorAnuncio = 0;
+        var anuncioPendiente = '';
+        function decir(t) {
+            global.clearTimeout(temporizadorAnuncio);
+            anuncioPendiente = anuncioPendiente ? anuncioPendiente + ' ' + t : t;
+            anuncio.textContent = '';
+            temporizadorAnuncio = global.setTimeout(function () { anuncio.textContent = anuncioPendiente; anuncioPendiente = ''; }, 60);
+        }
+
         var botonReabrir = null;
-        if (config.botonReabrir !== false) { botonReabrir = crearBotonReabrir(); }
+        if (config.botonReabrir !== false && !config.asistente) { botonReabrir = crearBotonReabrir(); }
+        var asistente = config.asistente ? crearAsistente() : null;
 
         function crearBotonReabrir() {
             var boton = el('button', 'guia-buho-reabrir');
             boton.type = 'button';
-            boton.id = idBotonReabrir();
-            if (config.buho) {
-                var img = el('img', 'guia-buho-reabrir__buho');
-                img.src = config.buho;
-                img.alt = '';
-                img.setAttribute('aria-hidden', 'true');
-                boton.appendChild(img);
-            }
+            boton.id = (config.botonReabrir && config.botonReabrir.id) || 'guiaBuhoReabrir';
+            if (config.buho) { boton.appendChild(spriteLudo(config.buho, 'guia-buho-reabrir__buho')); }
             boton.appendChild(el('span', 'guia-buho-reabrir__texto', textos.reabrir));
             boton.addEventListener('click', function () { api.iniciar(); });
             document.documentElement.appendChild(boton);
             return boton;
         }
 
-        function idBotonReabrir() {
-            return (config.botonReabrir && config.botonReabrir.id) || 'guiaBuhoReabrir';
-        }
-
         /* --- estado guardado --- */
         function yaVista() {
+            if (!clave) { return false; }
             var valor = leer(clave);
-            if (!valor) { return false; }
-            try {
-                var dato = JSON.parse(valor);
-                return !!dato && (dato.estado === 'completada' || dato.estado === 'saltada');
-            } catch (e) { return false; }
+            return valorGuiaValido(valor);
         }
 
-        function guardar(estado) {
-            escribir(clave, JSON.stringify({ estado: estado, fecha: new Date().toISOString() }));
+        function guardarEstado(estado) {
+            if (ESTADOS.indexOf(estado) < 0) { return Promise.resolve(); }
+            return listo.then(function () {
+                escribir(clave, JSON.stringify({ estado: estado, fecha: new Date().toISOString() }));
+            });
         }
 
         /* --- pasos disponibles --- */
@@ -206,30 +564,71 @@
             return salida;
         }
 
-        /* --- construcción del DOM --- */
+        // Con «ic» (solo modo no bloqueante) el botón lleva un icono y el texto va en un <span>.
+        function boton(clase, texto, ic) {
+            var b = el('button', clase);
+            b.type = 'button';
+            if (ic) {
+                b.appendChild(icono(ic));
+                b.appendChild(el('span', null, texto));
+            } else {
+                b.textContent = texto;
+            }
+            return b;
+        }
+
+        // Cambia el texto y, si se pasa «ic», también el ícono (p. ej. flecha → en «Siguiente»
+        // y ✓ en «Terminar»). Sin innerHTML: se reemplaza el <svg> y el nuevo lleva aria-hidden.
+        function ponerEtiqueta(b, texto, ic) {
+            var sp = b.querySelector('span');
+            (sp || b).textContent = texto;
+            if (!ic) { return; }
+            var nuevo = icono(ic);
+            var viejo = b.querySelector('svg');
+            if (viejo) { b.replaceChild(nuevo, viejo); }
+            else if (sp) { b.insertBefore(nuevo, sp); }
+            else { b.insertBefore(nuevo, b.firstChild); }
+        }
+
+        // Saludo y señal de Ludo en el globo (spec §7): primera vez saludar(2) a los 120 ms y señalar a los 2170 ms;
+        // cada cambio de paso saludar(1) y señalar a los 1300 ms. Todo termina: nada queda en bucle.
+        function animarLudo(globo, primera, inicio) {
+            var G = global.GuiaLudo;
+            var caja = globo && globo.querySelector('.guia-buho-ludo-sprite');
+            var l = ludoDe(caja);
+            if (!G || !l) { return; }
+            if (typeof l.getAnimations === 'function') {
+                l.getAnimations({ subtree: true }).forEach(function (a) { try { a.cancel(); } catch (e) { /* */ } });
+            }
+            var ciclos = primera ? 2 : 1;
+            var ini = inicio != null ? inicio : (primera ? 120 : 0);
+            G.saludar(l, ciclos, ini);
+            G.senalar(l, ini + G.duracionSaludo(ciclos));
+        }
+
+        /* --- construcción del DOM de la guía --- */
         function construir() {
-            var raiz = el('div', 'guia-buho');
-            var capa = el('div', 'guia-buho__capa');
-            capa.setAttribute('aria-hidden', 'true');
-            var resalte = el('div', 'guia-buho__resalte');
+            var raiz = el('div', 'guia-buho' + (libre ? ' guia-buho--libre' : ''));
+            var capa = null;
+            if (!libre) {
+                capa = el('div', 'guia-buho__capa');
+                capa.setAttribute('aria-hidden', 'true');
+                raiz.appendChild(capa);
+            }
+            var resalte = el('div', 'guia-buho__resalte' + (libre ? ' guia-buho__resalte--anillo' : ''));
             resalte.setAttribute('aria-hidden', 'true');
 
             var globo = el('div', 'guia-buho__globo');
             globo.setAttribute('role', 'dialog');
-            globo.setAttribute('aria-modal', 'true');
+            globo.setAttribute('aria-modal', libre ? 'false' : 'true');
             globo.setAttribute('aria-labelledby', idUnico + '-titulo');
             globo.setAttribute('aria-describedby', idUnico + '-texto');
             globo.tabIndex = -1;
 
             var cabecera = el('div', 'guia-buho__fila');
-            if (config.buho) {
-                var buho = el('img', 'guia-buho__buho');
-                buho.src = config.buho;
-                buho.alt = '';
-                buho.setAttribute('aria-hidden', 'true');
-                cabecera.appendChild(buho);
-            }
+            if (config.buho) { cabecera.appendChild(spriteLudo(config.buho, 'guia-buho__buho')); }
 
+            var tarjeta = libre ? el('div', 'guia-buho__tarjeta') : null;
             var cuerpo = el('div', 'guia-buho__cuerpo');
             var vivo = el('div', 'guia-buho__vivo');
             vivo.setAttribute('aria-live', 'polite');
@@ -241,7 +640,10 @@
             texto.id = idUnico + '-texto';
             vivo.appendChild(paso);
             vivo.appendChild(titulo);
+            var ejemplo = el('p', 'guia-buho__ejemplo');
+            ejemplo.hidden = true;
             vivo.appendChild(texto);
+            vivo.appendChild(ejemplo);
 
             var confirmacion = el('div', 'guia-buho__confirmacion');
             confirmacion.hidden = true;
@@ -250,14 +652,20 @@
 
             cuerpo.appendChild(vivo);
             cuerpo.appendChild(confirmacion);
-            cabecera.appendChild(cuerpo);
+            if (tarjeta) { tarjeta.appendChild(cuerpo); cabecera.appendChild(tarjeta); } else { cabecera.appendChild(cuerpo); }
 
             var acciones = el('div', 'guia-buho__acciones');
-            var atras = boton('guia-buho__boton guia-buho__boton--secundario', textos.atras);
-            var siguiente = boton('guia-buho__boton guia-buho__boton--primario', textos.siguiente);
-            var saltar = boton('guia-buho__boton guia-buho__boton--texto', textos.saltar);
+            var atras = boton('guia-buho__boton guia-buho__boton--secundario', textos.atras, libre ? ICONO.atras : null);
+            var siguiente = boton('guia-buho__boton guia-buho__boton--primario', textos.siguiente, libre ? ICONO.sig : null);
+            var saltar = boton('guia-buho__boton guia-buho__boton--texto', textos.saltar, libre ? ICONO.cerrar : null);
             acciones.appendChild(atras);
             acciones.appendChild(siguiente);
+            var campo = null;
+            if (libre) {
+                campo = boton('guia-buho__boton guia-buho__boton--secundario', textos.irAlCampo);
+                campo.hidden = true;
+                acciones.appendChild(campo);
+            }
             acciones.appendChild(saltar);
 
             var accionesConfirmar = el('div', 'guia-buho__acciones');
@@ -268,32 +676,39 @@
             accionesConfirmar.appendChild(salir);
 
             globo.appendChild(cabecera);
-            globo.appendChild(acciones);
-            globo.appendChild(accionesConfirmar);
-            raiz.appendChild(capa);
+            if (tarjeta) {
+                tarjeta.appendChild(acciones);
+                tarjeta.appendChild(accionesConfirmar);
+            } else {
+                globo.appendChild(acciones);
+                globo.appendChild(accionesConfirmar);
+            }
             raiz.appendChild(resalte);
             raiz.appendChild(globo);
 
-            atras.addEventListener('click', function () { ir(indice - 1, -1); });
+            atras.addEventListener('click', function () {
+                if (atras.getAttribute('aria-disabled') === 'true') { return; }
+                ir(indice - 1, -1);
+            });
             siguiente.addEventListener('click', function () {
                 if (indice >= lista.length - 1) { cerrar('completada'); } else { ir(indice + 1, 1); }
             });
             saltar.addEventListener('click', function () { cerrar('saltada'); });
             seguir.addEventListener('click', function () { confirmar(false); });
             salir.addEventListener('click', function () { cerrar('saltada'); });
+            if (campo) {
+                campo.addEventListener('click', function () {
+                    var nodo = lista[indice] && lista[indice].nodo;
+                    if (esEnfocable(nodo)) { nodo.focus(); }
+                });
+            }
 
             return {
                 raiz: raiz, capa: capa, resalte: resalte, globo: globo, paso: paso, titulo: titulo,
-                texto: texto, vivo: vivo, confirmacion: confirmacion, acciones: acciones,
+                texto: texto, ejemplo: ejemplo, vivo: vivo, confirmacion: confirmacion, acciones: acciones,
                 accionesConfirmar: accionesConfirmar, atras: atras, siguiente: siguiente,
-                saltar: saltar, seguir: seguir, salir: salir
+                saltar: saltar, seguir: seguir, salir: salir, campo: campo
             };
-        }
-
-        function boton(clase, texto) {
-            var b = el('button', clase, texto);
-            b.type = 'button';
-            return b;
         }
 
         /* --- navegación entre pasos --- */
@@ -327,13 +742,24 @@
             ui.paso.textContent = plantilla(textos.paso, { n: indice + 1, total: lista.length });
             ui.titulo.textContent = def.titulo || '';
             ui.texto.textContent = def.texto || '';
-            ui.atras.hidden = indice === 0;
-            ui.siguiente.textContent = ultimo ? textos.terminar : textos.siguiente;
+            ui.ejemplo.textContent = def.ejemplo || '';
+            ui.ejemplo.hidden = !def.ejemplo;
+            if (libre) {
+                // Spec §6: «Atrás» se queda a la vista y deshabilitado (aria-disabled) en el paso 1.
+                ui.atras.hidden = false;
+                ui.atras.setAttribute('aria-disabled', indice === 0 ? 'true' : 'false');
+            } else {
+                ui.atras.hidden = indice === 0;
+            }
+            ponerEtiqueta(ui.siguiente, ultimo ? textos.terminar : textos.siguiente, libre ? (ultimo ? ICONO.ok : ICONO.sig) : null);
+            if (ui.campo) { ui.campo.hidden = !esEnfocable(actual.nodo); }
             ui.globo.scrollTop = 0;
 
             actual.fijo = !!actual.nodo && esFijo(actual.nodo);
             desplazarHasta(actual.nodo);
             posicionar();
+            animarLudo(ui.globo, !ui.saludado);
+            ui.saludado = true;
 
             // si el botón enfocado se ocultó (p. ej. «Atrás» en el primer paso), devolver el foco
             if (!ui.globo.contains(document.activeElement) || document.activeElement.hidden) {
@@ -353,10 +779,38 @@
         }
 
         /* --- desplazamiento y posición --- */
-        function desplazarHasta(nodo) {
-            if (!nodo || esFijo(nodo)) { return; }
+        // Pantallas angostas en modo no bloqueante: el globo ocupa buena parte de la pantalla y va pegado
+        // abajo. Se añade espacio al final de la página (padding de <html>, no altera el centrado del
+        // <body>) para poder subir el campo por encima del globo con el scroll normal.
+        function despejarAbajo(globo) {
             var angosto = document.documentElement.clientWidth < ANCHO_MOVIL;
-            var altoGlobo = angosto ? ui.globo.offsetHeight + MARGEN : MARGEN;
+            if (!angosto) { liberarEspacio(); return; }
+            var extra = Math.ceil(globo.offsetHeight + MARGEN * 2);
+            // «important»: en pantallas angostas el CSS del simulador fija «html { padding: 0 !important }»
+            document.documentElement.style.setProperty('padding-bottom', extra + 'px', 'important');
+            espacioAnadido = true;
+        }
+
+        function liberarEspacio() {
+            if (!espacioAnadido) { return; }
+            document.documentElement.style.removeProperty('padding-bottom');
+            espacioAnadido = false;
+        }
+
+        function desplazarHasta(nodo, globo) {
+            if (!nodo) { return; }
+            if (esFijo(nodo)) {
+                // fijo o «sticky»: no hay que desplazar hacia él, salvo que un paso anterior haya
+                // bajado la página y lo haya dejado fuera de la pantalla por arriba
+                if (nodo.getBoundingClientRect().top < 0 && typeof global.scrollTo === 'function') {
+                    global.scrollTo({ top: 0, behavior: reducirMovimiento() ? 'auto' : 'smooth' });
+                }
+                return;
+            }
+            globo = globo || ui.globo;
+            var angosto = document.documentElement.clientWidth < ANCHO_MOVIL;
+            if (libre && angosto) { despejarAbajo(globo); }
+            var altoGlobo = angosto ? globo.offsetHeight + MARGEN : MARGEN;
             var vh = global.innerHeight;
             var libreArriba = margenSuperior + MARGEN;
             var libreAbajo = vh - altoGlobo - MARGEN;
@@ -371,82 +825,59 @@
             if (typeof contenedor.scrollBy === 'function') { contenedor.scrollBy(opciones); }
         }
 
+        // Tarjeta del login junto a la que se coloca el panel (config.caja, selector opcional).
+        function rectCaja() {
+            var n = config.caja ? buscar(config.caja) : null;
+            if (!n) { return null; }
+            var b = n.getBoundingClientRect();
+            return { x: b.left, y: b.top, w: b.width, h: b.height };
+        }
+
         function posicionar() {
             if (!activo || !ui) { return; }
             var actual = lista[indice];
             var globo = ui.globo;
-            var vw = document.documentElement.clientWidth;
+            var angosto = document.documentElement.clientWidth < ANCHO_MOVIL;
             var vh = global.innerHeight;
-            var angosto = vw < ANCHO_MOVIL;
-            var pos = (actual.def.posicion || 'auto');
-
             var r = actual.nodo ? actual.nodo.getBoundingClientRect() : null;
             // En pantallas angostas el globo va pegado abajo; si el elemento es fijo y está
             // en la mitad inferior (botones flotantes), se pega arriba para no taparlo.
             var pegadoArriba = angosto && !!r && actual.fijo && (r.top + r.height / 2) > vh / 2;
             globo.classList.toggle('guia-buho__globo--base', angosto);
             globo.classList.toggle('guia-buho__globo--base-arriba', pegadoArriba);
+
             if (r) {
-                ui.resalte.hidden = false;
-                ui.capa.classList.remove('guia-buho__capa--oscura');
-                ui.resalte.style.left = (r.left - RELLENO) + 'px';
-                ui.resalte.style.top = (r.top - RELLENO) + 'px';
-                ui.resalte.style.width = (r.width + RELLENO * 2) + 'px';
-                ui.resalte.style.height = (r.height + RELLENO * 2) + 'px';
+                ponerAnillo(ui.resalte, r, relleno);
+                if (ui.capa) { ui.capa.classList.remove('guia-buho__capa--oscura'); }
             } else {
                 ui.resalte.hidden = true;
-                ui.capa.classList.add('guia-buho__capa--oscura');
+                if (ui.capa) { ui.capa.classList.add('guia-buho__capa--oscura'); }
             }
-
             if (angosto) {
                 globo.style.left = '';
                 globo.style.top = '';
                 return;
             }
+            var p = ubicar(globo, r, actual.def.posicion || 'auto', libre, relleno, rectCaja());
+            globo.style.left = Math.round(p.x) + 'px';
+            globo.style.top = Math.round(p.y) + 'px';
+        }
 
-            var w = globo.offsetWidth;
-            var h = globo.offsetHeight;
-            var x;
-            var y;
-
-            if (!r || pos === 'centro') {
-                x = (vw - w) / 2;
-                y = (vh - h) / 2;
-            } else {
-                var cajaX = r.left - RELLENO;
-                var cajaY = r.top - RELLENO;
-                var cajaW = r.width + RELLENO * 2;
-                var cajaH = r.height + RELLENO * 2;
-                var lados = {
-                    abajo: { espacio: vh - (cajaY + cajaH) - SEPARACION - MARGEN - h },
-                    arriba: { espacio: cajaY - SEPARACION - MARGEN - h },
-                    derecha: { espacio: vw - (cajaX + cajaW) - SEPARACION - MARGEN - w },
-                    izquierda: { espacio: cajaX - SEPARACION - MARGEN - w }
-                };
-                var orden;
-                if (lados[pos]) {
-                    orden = [pos].concat(['abajo', 'arriba', 'derecha', 'izquierda'].filter(function (l) { return l !== pos; }));
-                } else {
-                    orden = Object.keys(lados).sort(function (a, b) { return lados[b].espacio - lados[a].espacio; });
-                }
-                var elegido = null;
-                for (var i = 0; i < orden.length; i++) {
-                    if (lados[orden[i]].espacio >= 0) { elegido = orden[i]; break; }
-                }
-                if (elegido === 'abajo' || elegido === 'arriba') {
-                    x = limitar(cajaX + cajaW / 2 - w / 2, MARGEN, vw - w - MARGEN);
-                    y = elegido === 'abajo' ? cajaY + cajaH + SEPARACION : cajaY - SEPARACION - h;
-                } else if (elegido === 'derecha' || elegido === 'izquierda') {
-                    y = limitar(cajaY + cajaH / 2 - h / 2, MARGEN, vh - h - MARGEN);
-                    x = elegido === 'derecha' ? cajaX + cajaW + SEPARACION : cajaX - SEPARACION - w;
-                } else {
-                    // no cabe a ningún lado: se acomoda abajo al centro, sobre la zona oscurecida
-                    x = (vw - w) / 2;
-                    y = vh - h - MARGEN;
-                }
+        function posicionarAyuda() {
+            if (!ayuda) { return; }
+            if (!esVisible(ayuda.nodo)) { ocultarAyuda(); return; }
+            var r = ayuda.nodo.getBoundingClientRect();
+            ponerAnillo(ayuda.anillo, r, relleno);
+            var angosto = document.documentElement.clientWidth < ANCHO_MOVIL;
+            ayuda.globo.classList.toggle('guia-buho__globo--base', angosto);
+            if (angosto) {
+                ayuda.globo.style.left = '';
+                ayuda.globo.style.top = '';
+                return;
             }
-            globo.style.left = Math.round(x) + 'px';
-            globo.style.top = Math.round(y) + 'px';
+            var p = ubicar(ayuda.globo, r, ayuda.pos, true, relleno, rectCaja());
+            ayuda.globo.style.left = Math.round(p.x) + 'px';
+            ayuda.globo.style.top = Math.round(p.y) + 'px';
         }
 
         function reposicionar() {
@@ -454,7 +885,18 @@
             pendiente = global.requestAnimationFrame(function () {
                 pendiente = 0;
                 posicionar();
+                posicionarAyuda();
             });
+        }
+
+        function escucharPantalla(si) {
+            if (si) {
+                global.addEventListener('resize', reposicionar);
+                global.addEventListener('scroll', reposicionar, true);
+            } else if (!activo && !ayuda) {
+                global.removeEventListener('resize', reposicionar);
+                global.removeEventListener('scroll', reposicionar, true);
+            }
         }
 
         /* --- teclado y foco --- */
@@ -467,6 +909,9 @@
 
         function alTeclear(e) {
             if (!activo) { return; }
+            var dentro = ui.globo.contains(document.activeElement);
+            // Modo no bloqueante: la guía no interfiere con el teclado mientras se escribe en un campo.
+            if (libre && (!dentro || e.key === 'Tab')) { return; }
             if (e.key === 'Escape' || e.key === 'Esc') {
                 e.preventDefault();
                 e.stopPropagation();
@@ -478,7 +923,6 @@
                 if (!botones.length) { e.preventDefault(); return; }
                 var primero = botones[0];
                 var ultimo = botones[botones.length - 1];
-                var dentro = ui.globo.contains(document.activeElement);
                 if (e.shiftKey && (!dentro || document.activeElement === primero)) {
                     e.preventDefault();
                     ultimo.focus();
@@ -506,7 +950,7 @@
             }
         }
 
-        // El resto de la página queda inerte (sin foco ni lectura) mientras la guía está abierta.
+        // Solo modo modal: el resto de la página queda inerte (sin foco ni lectura).
         // La guía se monta en <html>, fuera de <body>: el simulador aplica «body { zoom: 0.8 }»
         // y así el globo, el recorte y las medidas en rem no quedan reducidos al 80 %.
         function aislarFondo() {
@@ -523,75 +967,545 @@
             inertados = [];
         }
 
-        /* --- ciclo de vida --- */
+        /* --- ciclo de vida de la guía --- */
         function cerrar(estado) {
             if (!activo) { return; }
+            var teniaFocoDentro = ui.globo.contains(document.activeElement);
+            ultimoRectGlobo = ludoRectDe(ui.globo) || ui.globo.getBoundingClientRect();
             activo = false;
             confirmando = false;
             document.removeEventListener('keydown', alTeclear, true);
-            document.removeEventListener('focusin', alEnfocar, true);
-            global.removeEventListener('resize', reposicionar);
-            global.removeEventListener('scroll', reposicionar, true);
+            if (!libre) { document.removeEventListener('focusin', alEnfocar, true); }
+            escucharPantalla(false);
             if (pendiente) { global.cancelAnimationFrame(pendiente); pendiente = 0; }
             liberarFondo();
-            if (ui && ui.raiz.parentNode) { ui.raiz.parentNode.removeChild(ui.raiz); }
+            if (!ayuda) { liberarEspacio(); }
+            if (ui.raiz.parentNode) { ui.raiz.parentNode.removeChild(ui.raiz); }
             ui = null;
             if (estado) {
-                guardar(estado);
-                anuncio.textContent = estado === 'completada' ? textos.anuncioFin : textos.anuncioSalto;
+                guardarEstado(estado);
+                decir(estado === 'completada' ? textos.anuncioFin : textos.anuncioSalto);
             }
-            devolverFoco();
+            if (asistente && estado) { mostrarAsistente({ vuelo: true, mensaje: true, desde: ultimoRectGlobo }); }
+            if (!libre || teniaFocoDentro) { devolverFoco(); }
             if (typeof config.alCerrar === 'function') {
                 try { config.alCerrar(estado); } catch (e) { /* un fallo del callback no rompe la guía */ }
+            }
+            if (ayudaEnEspera) {
+                var pendienteAyuda = ayudaEnEspera;
+                ayudaEnEspera = null;
+                if (vuelo) {
+                    // La ayuda pendiente espera a que Ludo termine de volar (o de saltarse el vuelo) y se pose.
+                    var enVuelo = vuelo;
+                    enVuelo.terminada.then(function () { global.setTimeout(function () { mostrarAyuda(pendienteAyuda); }, 400); });
+                } else {
+                    mostrarAyuda(pendienteAyuda);
+                }
             }
         }
 
         function devolverFoco() {
             var destino = focoPrevio;
             if (!destino || !document.contains(destino) || destino === document.body || !esVisible(destino)) {
-                destino = botonReabrir || buscar(config.focoFinal);
+                destino = botonReabrir || (asistente && asistente.boton) || buscar(config.focoFinal);
             }
             focoPrevio = null;
             if (destino && typeof destino.focus === 'function') { destino.focus(); }
         }
 
+        /* --- indicador «¿Primera vez? Le ayudo» y ventana «¿Es nuevo en el simulador?» --- */
+        // La ventana NUNCA se abre sola. El indicador es un <button> fijo, fuera del flujo, con el texto visible
+        // como nombre accesible (Ludo va con aria-hidden). Clic, Entrar o Espacio abren la ventana encima de él;
+        // el indicador SIGUE visible y abierto (aria-expanded="true"): un segundo clic, o Esc, la cierra sin guardar
+        // nada y el foco vuelve al indicador (spec C9).
+        function crearIndicador() {
+            var b = el('button', 'guia-buho-indicador');
+            b.type = 'button';
+            b.id = 'guiaBuhoIndicador';
+            b.hidden = true;
+            b.setAttribute('aria-haspopup', 'dialog');
+            b.setAttribute('aria-expanded', 'false');
+            b.setAttribute('aria-controls', idUnico + '-aviso');
+            if (config.buho) { b.appendChild(spriteLudo(config.buho, 'guia-buho-indicador__sprite')); }
+            var etiqueta = el('span', 'guia-buho-indicador__etiqueta', (opcionesIndicador && opcionesIndicador.textoCorto) || textos.indicadorTexto);
+            b.appendChild(etiqueta);
+            b.addEventListener('click', function () {
+                if (aviso) { aviso.cerrar('cerrado'); return; }
+                var promesa = preguntarSiEsNuevo(opcionesIndicador || {});
+                if (opcionesIndicador && typeof opcionesIndicador.alResponder === 'function') {
+                    promesa.then(opcionesIndicador.alResponder);
+                }
+            });
+            b.addEventListener('keydown', function (e) {
+                if (aviso && (e.key === 'Escape' || e.key === 'Esc')) { e.preventDefault(); aviso.cerrar('cerrado'); }
+            });
+            document.documentElement.appendChild(b);
+            return b;
+        }
+
+        function mostrarIndicador(opciones) {
+            if (opciones) { opcionesIndicador = opciones; }
+            if (!indicador) { indicador = crearIndicador(); }
+            if ((asistente && !asistente.boton.hidden) || activo || intro) { return; }
+            var estabaOculto = indicador.hidden;
+            indicador.hidden = false;
+            indicador.setAttribute('aria-expanded', aviso ? 'true' : 'false');
+            if (estabaOculto) {
+                // Entrada de 320 ms y UN solo saludo de 2 aleteos a los 360 ms; después queda quieto (spec §7).
+                indicador.classList.remove('entra');
+                void indicador.offsetWidth;
+                indicador.classList.add('entra');
+                if (!indicadorSaludo && global.GuiaLudo) {
+                    indicadorSaludo = true;
+                    var l = ludoDe(indicador.querySelector('.guia-buho-ludo-sprite'));
+                    if (l) { global.GuiaLudo.saludar(l, 2, 360); }
+                }
+            }
+        }
+
+        function ocultarIndicador() {
+            if (!indicador) { return; }
+            indicador.hidden = true;
+            indicador.setAttribute('aria-expanded', 'false');
+        }
+
+        function preguntarSiEsNuevo(opciones) {
+            opciones = opciones || opcionesIndicador || {};
+            if (aviso) { return aviso.promesa; }
+            var resolver;
+            var promesa = new Promise(function (ok) { resolver = ok; });
+            var tarjeta = el('div', 'guia-buho-aviso guia-buho__globo');
+            var envoltura = el('div', 'guia-buho guia-buho--libre');
+            envoltura.appendChild(tarjeta);
+            tarjeta.id = idUnico + '-aviso';
+            tarjeta.setAttribute('role', 'dialog');
+            tarjeta.setAttribute('aria-modal', 'false');
+            tarjeta.setAttribute('aria-labelledby', idUnico + '-aviso-titulo');
+            tarjeta.setAttribute('aria-describedby', idUnico + '-aviso-texto');
+            var tituloTexto = opciones.titulo || textos.avisoTitulo;
+            var cuerpoTexto = opciones.texto || textos.avisoTexto;
+            var titulo = el('h2', 'guia-buho__titulo', tituloTexto);
+            titulo.id = idUnico + '-aviso-titulo';
+            var texto = el('p', 'guia-buho__texto', cuerpoTexto);
+            texto.id = idUnico + '-aviso-texto';
+            var acciones = el('div', 'guia-buho__acciones');
+            var si = boton('guia-buho__boton guia-buho__boton--primario', opciones.si || textos.avisoSi, ICONO.sig);
+            var no = boton('guia-buho__boton guia-buho__boton--secundario', opciones.no || textos.avisoNo);
+            acciones.appendChild(si);
+            acciones.appendChild(no);
+            tarjeta.appendChild(titulo);
+            tarjeta.appendChild(texto);
+            tarjeta.appendChild(acciones);
+
+            function terminarAviso(respuesta) {
+                if (!aviso) { return; }
+                ultimoRectAviso = ludoRectDe(indicador) || tarjeta.getBoundingClientRect();
+                aviso = null;
+                if (envoltura.parentNode) { envoltura.parentNode.removeChild(envoltura); }
+                if (indicador) {
+                    indicador.setAttribute('aria-expanded', 'false');
+                    if (respuesta === 'cerrado') {
+                        indicador.hidden = false;
+                        indicador.focus();
+                    } else {
+                        indicador.hidden = true;
+                    }
+                }
+                resolver(respuesta);
+            }
+            si.addEventListener('click', function () { terminarAviso('si'); });
+            no.addEventListener('click', function () { terminarAviso('no'); });
+            tarjeta.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); terminarAviso('cerrado'); }
+            });
+
+            if (indicador) {
+                indicador.hidden = false;
+                indicador.setAttribute('aria-expanded', 'true');
+            }
+            document.documentElement.appendChild(envoltura);
+            aviso = { tarjeta: tarjeta, promesa: promesa, cerrar: terminarAviso };
+            decir(tituloTexto + ' ' + cuerpoTexto);
+            // La apertura es siempre a petición de la persona: el foco va al botón «Sí».
+            si.focus();
+            return promesa;
+        }
+
+        function ludoRectDe(contenedor) {
+            var l = contenedor && ludoDe(contenedor.querySelector('.guia-buho-ludo-sprite'));
+            return l ? l.getBoundingClientRect() : null;
+        }
+
+        /* --- asistente fijo (Ludo en la esquina) y su vuelo de 8 s --- */
+        function crearAsistente() {
+            var cfg = typeof config.asistente === 'object' ? config.asistente : {};
+            var b = el('button', 'guia-buho-asistente');
+            b.type = 'button';
+            b.id = cfg.id || 'guiaBuhoAsistente';
+            b.hidden = true;
+            b.setAttribute('aria-label', cfg.etiqueta || textos.asistenteEtiqueta);
+            if (config.buho) { b.appendChild(spriteLudo(config.buho, 'guia-buho-asistente__buho')); }
+            var nombre = el('span', 'guia-buho-asistente__nombre', cfg.nombre || textos.asistenteNombre);
+            nombre.setAttribute('aria-hidden', 'true');
+            b.appendChild(nombre);
+            var mensaje = el('div', 'guia-buho-mensaje', cfg.mensaje || textos.asistenteMensaje);
+            mensaje.hidden = true;
+            mensaje.setAttribute('aria-hidden', 'true');   // se anuncia por la región aria-live, una sola vez
+            b.addEventListener('click', function () {
+                cancelarVuelo();
+                api.iniciar();   // repite la guía desde el paso 1, sin la intro (A6)
+            });
+            // El globo de 10 s no se oculta mientras haya puntero sobre Ludo o sobre el globo, ni con foco de
+            // teclado (:focus-visible) en Ludo; en ese caso se oculta al salir (spec C6, A8).
+            [b, mensaje].forEach(function (n) {
+                n.addEventListener('mouseleave', soltarMensaje);
+            });
+            b.addEventListener('blur', soltarMensaje);
+            document.documentElement.appendChild(b);
+            document.documentElement.appendChild(mensaje);
+            return { boton: b, mensaje: mensaje, textoMensaje: cfg.mensaje || textos.asistenteMensaje, esperando: false };
+        }
+
+        function cancelarVuelo() {
+            if (vuelo) {
+                var v = vuelo;
+                vuelo = null;
+                if (escVuelo) { document.removeEventListener('keydown', escVuelo, true); escVuelo = null; }
+                v.cancelar();
+                if (asistente) { asistente.boton.style.visibility = ''; }
+            }
+            if (temporizadorMensaje) { global.clearTimeout(temporizadorMensaje); temporizadorMensaje = 0; }
+            if (asistente) { asistente.mensaje.hidden = true; asistente.esperando = false; }
+        }
+
+        // Cuenta solo lo que de verdad retiene el globo: puntero sobre Ludo o sobre el globo, o foco de teclado en Ludo.
+        function mensajeRetenido() {
+            if (!asistente) { return false; }
+            var b = asistente.boton;
+            return !!(b.matches(':hover') || b.matches(':focus-visible') || asistente.mensaje.matches(':hover'));
+        }
+
+        function intentarOcultarMensaje() {
+            if (!asistente || asistente.mensaje.hidden) { return; }
+            if (mensajeRetenido()) { asistente.esperando = true; return; }
+            asistente.mensaje.hidden = true;
+            asistente.esperando = false;
+        }
+
+        function soltarMensaje() {
+            if (asistente && asistente.esperando) { global.setTimeout(intentarOcultarMensaje, 0); }
+        }
+
+        // Se oculta a los 10 s; Ludo y «Ver la guía» siguen visibles y clicables.
+        function programarOcultarMensaje() {
+            if (temporizadorMensaje) { global.clearTimeout(temporizadorMensaje); temporizadorMensaje = 0; }
+            if (!asistente) { return; }
+            asistente.esperando = false;
+            temporizadorMensaje = global.setTimeout(function () {
+                temporizadorMensaje = 0;
+                intentarOcultarMensaje();
+            }, 10000);
+        }
+
+        function revelarMensajeAsistente(anunciar) {
+            if (!asistente || asistente.boton.hidden || vuelo) { return; }
+            var m = asistente.mensaje;
+            m.hidden = false;
+            m.style.animation = 'none';
+            void m.offsetWidth;
+            m.style.animation = '';
+            if (anunciar) { decir(asistente.textoMensaje); }
+            programarOcultarMensaje();
+        }
+
+        function campoEditable(n) {
+            if (!n || n === document.body || n === document.documentElement) { return false; }
+            var t = (n.tagName || '').toLowerCase();
+            return t === 'input' || t === 'textarea' || t === 'select' || n.isContentEditable === true;
+        }
+
+        // Ludo ya está en la esquina (tras el vuelo o directo): aparece con fundido (salvo tras el vuelo, por continuidad),
+        // recibe el foco y, si corresponde, dice «Aquí estaré por si tiene dudas.» una sola vez.
+        function posarAsistente(o) {
+            var b = asistente.boton;
+            b.hidden = false;
+            b.style.visibility = '';
+            if (!o.sinFundido && typeof b.animate === 'function') {
+                b.animate([{ opacity: 0 }, { opacity: 1 }], { duration: reducirMovimiento() ? 200 : 280, easing: reducirMovimiento() ? 'linear' : 'cubic-bezier(0,0,.2,1)' });
+            }
+            if (o.enfocar) { b.focus({ preventScroll: true }); }
+            if (o.mensaje) { revelarMensajeAsistente(true); }
+        }
+
+        // opciones: vuelo (true = vuelo de 8 s hasta la esquina; con movimiento reducido o sin offset-path no hay vuelo),
+        //           enfocar, mensaje (globo «Aquí estaré…»), desde (rect del Ludo de origen).
+        function mostrarAsistente(opciones) {
+            if (!asistente) { return; }
+            opciones = opciones || {};
+            ocultarIndicador();
+            cancelarVuelo();
+            var b = asistente.boton;
+            b.hidden = false;
+            var G = global.GuiaLudo;
+            if (opciones.vuelo && G && typeof G.volar === 'function') {
+                b.style.visibility = 'hidden';   // ya colocado, pero invisible: se mide el destino exacto
+                var v = G.volar({
+                    desde: opciones.desde || ultimoRectAviso,
+                    destino: ludoDe(b.querySelector('.guia-buho-ludo-sprite')) || b
+                });
+                if (v) {
+                    vuelo = v;
+                    // Saltar el vuelo (WCAG 2.2.2): Esc o un clic sobre Ludo lo posan al instante.
+                    escVuelo = function (e) {
+                        if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); v.saltar(); }
+                    };
+                    document.addEventListener('keydown', escVuelo, true);
+                    v.terminada.then(function () {
+                        if (vuelo !== v) { return; }
+                        vuelo = null;
+                        document.removeEventListener('keydown', escVuelo, true);
+                        escVuelo = null;
+                        posarAsistente({
+                            sinFundido: true,
+                            mensaje: opciones.mensaje !== false,
+                            enfocar: opciones.enfocar !== false && !campoEditable(document.activeElement)
+                        });
+                    });
+                    return;
+                }
+                b.style.visibility = '';
+                posarAsistente({ mensaje: opciones.mensaje !== false, enfocar: opciones.enfocar !== false && !campoEditable(document.activeElement) });
+                return;
+            }
+            posarAsistente({ mensaje: !!opciones.mensaje, enfocar: !!opciones.enfocar, sinFundido: !opciones.fundido && !opciones.mensaje && !opciones.enfocar });
+        }
+
+        function ocultarAsistente() {
+            if (!asistente) { return; }
+            cancelarVuelo();
+            asistente.boton.hidden = true;
+        }
+
+        /* --- intro corta del logo de LudoLab (tras «Sí», antes del paso 1) --- */
+        function cerrarIntro(motivo) {
+            if (!intro) { return; }
+            var inst = intro;
+            intro = null;
+            if (inst.temporizador) { global.clearTimeout(inst.temporizador); inst.temporizador = 0; }
+            if (inst.envoltura && inst.envoltura.parentNode) { inst.envoltura.parentNode.removeChild(inst.envoltura); }
+            inst.resolver(motivo || 'cerrada');
+        }
+
+        // Tarjeta junto al indicador, NO modal (spec C7): «Saltar intro» visible, Esc la salta y el foco entra en el botón.
+        // Logo por piezas durante 1400 ms; el paso 1 empieza a los 2000 ms (1500 ms con movimiento reducido, logo estático).
+        // Promesa: 'completada' (se agotó el tiempo) | 'saltada' (botón, Esc o clic) | 'cerrada'.
+        // Se anuncia una sola vez por la región aria-live (el texto; el título ya es el nombre del diálogo).
+        function mostrarIntro(opciones) {
+            opciones = opciones || {};
+            if (intro) { return intro.promesa; }
+            var resolver;
+            var promesa = new Promise(function (ok) { resolver = ok; });
+            var reducido = reducirMovimiento();
+            var duracion = opciones.duracion == null ? (reducido ? 1500 : 2000) : Number(opciones.duracion);
+            if (isNaN(duracion) || duracion < 0) { duracion = reducido ? 1500 : 2000; }
+
+            var envoltura = el('div', 'guia-buho guia-buho--libre');
+            var tarjeta = el('div', 'guia-buho-intro' + (reducido ? ' guia-buho-intro--estatico' : ''));
+            tarjeta.setAttribute('role', 'dialog');
+            tarjeta.setAttribute('aria-modal', 'false');
+            tarjeta.setAttribute('aria-labelledby', idUnico + '-intro-titulo');
+            var logoBase = opciones.logoBase || config.logoBase;
+            if (logoBase) {
+                var logo = el('div', 'guia-buho-intro__logo');
+                logo.setAttribute('role', 'img');
+                logo.setAttribute('aria-label', 'LudoLab');
+                [['l-buho', 'logo-buho'], ['l-lud', 'logo-lud'], ['l-mouse', 'logo-mouse'], ['l-cerebro', 'logo-cerebro'], ['l-lab', 'logo-lab']]
+                    .forEach(function (par) {
+                        var img = document.createElement('img');
+                        img.className = par[0];
+                        img.src = logoBase + par[1] + '.png';
+                        img.alt = '';
+                        logo.appendChild(img);
+                    });
+                tarjeta.appendChild(logo);
+            }
+            var cuerpo = el('div', 'guia-buho-intro__texto');
+            var titulo = el('h2', 'guia-buho__titulo', opciones.titulo || textos.introTitulo);
+            titulo.id = idUnico + '-intro-titulo';
+            var textoIntro = opciones.texto || textos.introTexto;
+            cuerpo.appendChild(titulo);
+            cuerpo.appendChild(el('p', 'guia-buho__texto', textoIntro));
+            tarjeta.appendChild(cuerpo);
+            var acciones = el('div', 'guia-buho__acciones');
+            var saltar = boton('guia-buho__boton guia-buho__boton--texto', opciones.saltar || textos.introSaltar, ICONO.sig);
+            acciones.appendChild(saltar);
+            tarjeta.appendChild(acciones);
+
+            saltar.addEventListener('click', function (e) { e.stopPropagation(); cerrarIntro('saltada'); });
+            tarjeta.addEventListener('click', function () { cerrarIntro('saltada'); });
+            tarjeta.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' || e.key === 'Esc') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    cerrarIntro('saltada');
+                }
+            });
+
+            envoltura.appendChild(tarjeta);
+            document.documentElement.appendChild(envoltura);
+            var temporizador = duracion > 0 ? global.setTimeout(function () { cerrarIntro('completada'); }, duracion) : 0;
+            intro = { envoltura: envoltura, promesa: promesa, resolver: resolver, temporizador: temporizador };
+            saltar.focus({ preventScroll: true });
+            decir(textoIntro);
+            return promesa;
+        }
+
+                /* --- ayuda de Ludo junto a un campo (p. ej. tras varios errores seguidos) --- */
+        function mostrarAyuda(opciones) {
+            opciones = opciones || {};
+            if (activo) { ayudaEnEspera = opciones; return false; }   // la guía abierta tiene prioridad
+            var nodo = buscar(opciones.selector);
+            if (!esVisible(nodo)) { return false; }
+            ocultarAyuda();
+            // Con la ayuda a la vista, Ludo de la esquina y el indicador se apartan (spec: ocultarRincon/ocultarIndicador)
+            // y vuelven al cerrarla.
+            restaurar = {
+                asistente: !!(asistente && !asistente.boton.hidden),
+                indicador: !!(indicador && !indicador.hidden && !aviso)
+            };
+            if (restaurar.asistente) { ocultarAsistente(); }
+            if (restaurar.indicador) { ocultarIndicador(); }
+            var globo = el('div', 'guia-buho-ayuda guia-buho__globo');
+            globo.setAttribute('role', 'dialog');
+            globo.setAttribute('aria-modal', 'false');
+            globo.setAttribute('aria-labelledby', idUnico + '-ayuda-titulo');
+            globo.setAttribute('aria-describedby', idUnico + '-ayuda-texto');
+            var fila = el('div', 'guia-buho__fila');
+            if (config.buho) { fila.appendChild(spriteLudo(config.buho, 'guia-buho__buho')); }
+            var tarjeta = el('div', 'guia-buho__tarjeta');
+            var cuerpo = el('div', 'guia-buho__cuerpo');
+            var progreso = el('p', 'guia-buho__paso', opciones.progreso || textos.ayudaProgreso);
+            var titulo = el('h2', 'guia-buho__titulo', opciones.titulo || '');
+            titulo.id = idUnico + '-ayuda-titulo';
+            var texto = el('p', 'guia-buho__texto', opciones.texto || '');
+            texto.id = idUnico + '-ayuda-texto';
+            cuerpo.appendChild(progreso);
+            cuerpo.appendChild(titulo);
+            cuerpo.appendChild(texto);
+            tarjeta.appendChild(cuerpo);
+            var acciones = el('div', 'guia-buho__acciones');
+            var cerrarBtn = boton('guia-buho__boton guia-buho__boton--primario', opciones.cerrar || textos.ayudaCerrar, ICONO.ok);
+            acciones.appendChild(cerrarBtn);
+            tarjeta.appendChild(acciones);
+            fila.appendChild(tarjeta);
+            globo.appendChild(fila);
+            var anillo = el('div', 'guia-buho__resalte guia-buho__resalte--anillo guia-buho-ayuda__anillo');
+            anillo.setAttribute('aria-hidden', 'true');
+            var contenedor = el('div', 'guia-buho guia-buho--libre');
+            contenedor.appendChild(anillo);
+            contenedor.appendChild(globo);
+            document.documentElement.appendChild(contenedor);
+            ayuda = { contenedor: contenedor, globo: globo, anillo: anillo, nodo: nodo, pos: opciones.posicion || 'derecha' };
+            cerrarBtn.addEventListener('click', ocultarAyuda);
+            globo.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); ocultarAyuda(); }
+            });
+            escucharPantalla(true);
+            ayuda.globo.classList.toggle('guia-buho__globo--base', document.documentElement.clientWidth < ANCHO_MOVIL);
+            desplazarHasta(nodo, globo);
+            posicionarAyuda();
+            animarLudo(globo, false, 120);   // saludar(1) a los 120 ms y señalar a los 1420 ms
+            decir((opciones.titulo || '') + '. ' + (opciones.texto || ''));
+            return true;
+        }
+
+        function ocultarAyuda() {
+            ayudaEnEspera = null;
+            if (!ayuda) { return; }
+            var teniaFoco = ayuda.globo.contains(document.activeElement);
+            var nodo = ayuda.nodo;
+            if (ayuda.contenedor.parentNode) { ayuda.contenedor.parentNode.removeChild(ayuda.contenedor); }
+            ayuda = null;
+            if (!activo) { liberarEspacio(); }
+            escucharPantalla(false);
+            if (teniaFoco && esEnfocable(nodo)) { nodo.focus(); }
+            var volver = restaurar;
+            restaurar = null;
+            if (volver && !activo) {
+                if (volver.asistente) { mostrarAsistente({ vuelo: false }); } else if (volver.indicador) { mostrarIndicador(); }
+            }
+        }
+
         var api = {
             clave: clave,
+            listo: listo,
             yaVista: yaVista,
+            guardarEstado: guardarEstado,
             estaActiva: function () { return activo; },
             iniciar: function () {
                 if (activo) { return false; }
                 var disponibles = resolverPasos();
                 if (!disponibles.length) { return false; }
+                ocultarAyuda();
+                ocultarIndicador();
+                if (aviso) { aviso.cerrar('descartado'); }
+                if (intro) { cerrarIntro('cerrada'); }
+                if (asistente) { ocultarAsistente(); }
                 lista = disponibles;
                 indice = 0;
                 focoPrevio = document.activeElement;
                 ui = construir();
                 document.documentElement.appendChild(ui.raiz);
                 activo = true;
-                aislarFondo();
+                if (!libre) {
+                    aislarFondo();
+                    document.addEventListener('focusin', alEnfocar, true);
+                }
                 document.addEventListener('keydown', alTeclear, true);
-                document.addEventListener('focusin', alEnfocar, true);
-                global.addEventListener('resize', reposicionar);
-                global.addEventListener('scroll', reposicionar, true);
+                escucharPantalla(true);
                 anuncio.textContent = '';
                 pintar();
                 return true;
             },
+            // Devuelve una promesa: espera a que la clave (con el resumen del usuario) esté lista.
             iniciarSiPendiente: function () {
-                if (yaVista()) { return false; }
-                return api.iniciar();
+                return listo.then(function () {
+                    if (yaVista()) { return false; }
+                    return api.iniciar();
+                });
             },
-            reiniciar: function () { borrar(clave); },
+            preguntarSiEsNuevo: preguntarSiEsNuevo,
+            mostrarIndicador: mostrarIndicador,
+            ocultarIndicador: ocultarIndicador,
+            mostrarIntro: mostrarIntro,
+            mostrarAsistente: mostrarAsistente,
+            ocultarAsistente: ocultarAsistente,
+            mostrarAyuda: mostrarAyuda,
+            ocultarAyuda: ocultarAyuda,
+            reiniciar: function () { return listo.then(function () { borrar(clave); }); },
             cerrar: function () { cerrar(null); },
             destruir: function () {
                 cerrar(null);
-                if (botonReabrir && botonReabrir.parentNode) { botonReabrir.parentNode.removeChild(botonReabrir); }
-                if (anuncio.parentNode) { anuncio.parentNode.removeChild(anuncio); }
+                ocultarAyuda();
+                ocultarAsistente();
+                ocultarIndicador();
+                [botonReabrir, anuncio, indicador, asistente && asistente.boton, asistente && asistente.mensaje].forEach(function (n) {
+                    if (n && n.parentNode) { n.parentNode.removeChild(n); }
+                });
+                indicador = null;
             }
         };
         return api;
     }
 
-    global.GuiaBuho = { crear: crear, prefijoClave: PREFIJO, version: VERSION };
+    global.GuiaBuho = {
+        crear: crear,
+        contadorErrores: contadorErrores,
+        limpiarStorageConservandoGuia: limpiarStorageConservandoGuia,
+        resumenUsuario: resumenUsuario,
+        sha256: sha256,
+        sha256Respaldo: sha256Respaldo,
+        prefijoClave: PREFIJO,
+        version: VERSION
+    };
 })(window);

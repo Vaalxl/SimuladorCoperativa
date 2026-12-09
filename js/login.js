@@ -1,10 +1,23 @@
 function limpiarStorageConservandoGuia() {
-    // Limpia la sesión pero conserva las claves de la guía de bienvenida (guiaBuho:*),
-    // para que no vuelva a salir en cada inicio de sesión.
+    // Limpia el localStorage pero conserva SOLO las preferencias válidas de la guía de bienvenida:
+    // claves con la forma guiaBuho:v1:<id>[:<16 hex>] cuyo valor sea un JSON {estado, fecha} válido.
+    // Todo lo demás (incluida cualquier otra clave guiaBuho:*) se descarta. (Hallazgo B-01.)
     var conservar = {};
     try {
+        var formaClave = /^guiaBuho:v1:[a-z0-9-]{1,30}(?::[0-9a-f]{16})?$/;
+        var formaFecha = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
         Object.keys(localStorage).forEach(function (k) {
-            if (k.indexOf('guiaBuho:') === 0) { conservar[k] = localStorage.getItem(k); }
+            if (!formaClave.test(k)) { return; }
+            var v = localStorage.getItem(k);
+            if (typeof v !== 'string' || v.length > 100) { return; }
+            var dato;
+            try { dato = JSON.parse(v); } catch (e) { return; }
+            if (!dato || typeof dato !== 'object' || Array.isArray(dato)) { return; }
+            var llaves = Object.keys(dato);
+            if (llaves.length !== 2 || llaves.indexOf('estado') < 0 || llaves.indexOf('fecha') < 0) { return; }
+            if (['completada', 'saltada', 'declinada'].indexOf(dato.estado) < 0) { return; }
+            if (typeof dato.fecha !== 'string' || !formaFecha.test(dato.fecha)) { return; }
+            conservar[k] = v;
         });
     } catch (e) { /* sin localStorage */ }
     localStorage.clear();

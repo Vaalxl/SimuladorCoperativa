@@ -10,9 +10,9 @@
 
     var PASOS = [
         {
-            titulo: '¡Te damos la bienvenida!',
-            texto: 'Soy el búho de LudoLab y te acompaño en un recorrido corto por esta pantalla. ' +
-                'Avanza a tu ritmo y sal cuando quieras. Recuerda: esto es un simulador, ' +
+            titulo: '¡Le damos la bienvenida!',
+            texto: 'Soy el búho de LudoLab y le acompaño en un recorrido corto por esta pantalla. ' +
+                'Avance a su ritmo y salga cuando desee. Recuerde: esto es un simulador, ' +
                 'los datos y el dinero no son reales.',
             posicion: 'centro'
         },
@@ -20,46 +20,46 @@
             selector: '.sidebar-menu',
             titulo: 'Menú principal',
             texto: 'Aquí están las operaciones: transferencias, pago de servicios, pago de tarjetas, ' +
-                'cuentas y servicios. Haz clic en una para entrar.',
+                'cuentas y servicios. Pulse una para entrar.',
             posicion: 'derecha'
         },
         {
             selector: '#accountsContainer',
-            titulo: 'Tus cuentas',
-            texto: 'Cada recuadro es una de tus cuentas, con su saldo. ' +
-                'Haz clic en una para ver sus datos y sus últimos movimientos.',
+            titulo: 'Sus cuentas',
+            texto: 'Cada recuadro es una de sus cuentas, con su saldo. ' +
+                'Pulse una para ver sus datos y sus últimos movimientos.',
             posicion: 'abajo'
         },
         {
             selector: '.account-info-panel',
             titulo: 'Información de la cuenta',
-            texto: 'Aquí ves el tipo de cuenta, su número y cuánto dinero tienes disponible.',
+            texto: 'Aquí puede ver el tipo de cuenta, su número y cuánto dinero tiene disponible.',
             posicion: 'derecha'
         },
         {
             selector: '.transactions',
             titulo: 'Últimas transacciones',
-            texto: 'Estos son tus movimientos más recientes. ' +
-                'Con «Ver todas» abres el historial completo.',
+            texto: 'Estos son sus movimientos más recientes. ' +
+                'Con «Ver todas» abre el historial completo.',
             posicion: 'abajo'
         },
         {
             selector: '.user-profile',
-            titulo: 'Tu perfil y la salida segura',
-            texto: 'Aquí aparece tu nombre. Cuando termines, pulsa el botón de la flecha ' +
-                'para cerrar tu sesión y mantener tu cuenta protegida.',
+            titulo: 'Su perfil y la salida segura',
+            texto: 'Aquí aparece su nombre. Cuando termine, pulse el botón de la flecha ' +
+                'para cerrar su sesión y mantener su cuenta protegida.',
             posicion: 'abajo'
         },
         {
             selector: '#openConfig',
             titulo: 'Configuración',
-            texto: 'Con este botón puedes cambiar el tema (claro u oscuro) y el idioma.',
+            texto: 'Con este botón puede cambiar el tema (claro u oscuro) y el idioma.',
             posicion: 'arriba'
         },
         {
             selector: '#guiaBuhoReabrir',
-            titulo: '¿Quieres repasar?',
-            texto: 'Cuando quieras volver a ver esta guía, pulsa este botón. ¡Éxitos en tu práctica!',
+            titulo: '¿Desea repasar?',
+            texto: 'Cuando desee volver a ver esta guía, pulse este botón. ¡Éxitos en su práctica!',
             posicion: 'arriba'
         }
     ];
@@ -77,6 +77,7 @@
         id: 'dashboard',
         usuario: nombreDeUsuario(),
         buho: '../assets/guia/buho-ludolab.png',
+        ludo: '../assets/ludo/',
         margenSuperior: 110,          // altura aproximada del encabezado fijo
         pasos: PASOS
     });
