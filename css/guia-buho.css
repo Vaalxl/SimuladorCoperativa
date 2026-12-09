@@ -1,0 +1,346 @@
+/* ==========================================================================
+   Guía de bienvenida con el búho de LudoLab (componente GuiaBuho)
+   --------------------------------------------------------------------------
+   ESTILOS NEUTROS (fase 1). Todo el aspecto sale de las variables de abajo:
+   para aplicar el diseño de Rin basta con cambiar los valores de :root
+   (o redefinirlas en .guia-buho / .guia-buho-reabrir) sin tocar el JS.
+   Tamaños en rem: el texto se amplía con el zoom o la fuente del navegador.
+   ========================================================================== */
+
+:root {
+    --guia-fuente: 'Poppins', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+    --guia-z: 100000;
+
+    --guia-fondo: #ffffff;
+    --guia-texto: #14213d;          /* contraste ~15:1 sobre blanco */
+    --guia-titulo: #023974;
+    --guia-borde: #023974;
+    --guia-radio: 1.25rem;
+    --guia-sombra: 0 0.5rem 2rem rgba(0, 0, 0, 0.45);
+
+    --guia-capa: rgba(6, 16, 36, 0.72);
+    --guia-resalte: #ffd23f;        /* anillo alrededor del elemento explicado */
+    --guia-resalte-grosor: 0.3125rem;
+    --guia-resalte-radio: 0.75rem;
+
+    --guia-primario: #065f9b;
+    --guia-primario-hover: #023974;
+    --guia-primario-texto: #ffffff;
+    --guia-secundario-fondo: #ffffff;
+    --guia-secundario-texto: #023974;
+    --guia-secundario-borde: #023974;
+
+    --guia-foco: #0a1f44;           /* anillo de foco grueso y oscuro (separado con un hueco blanco) */
+    --guia-foco-grosor: 0.3125rem;
+
+    --guia-ancho: 30rem;
+    --guia-tam-texto: 1.1875rem;
+    --guia-tam-titulo: 1.5rem;
+    --guia-tam-boton: 1.125rem;
+    --guia-alto-boton: 3.25rem;     /* 52 px a tamaño base; nunca menos de 48 px */
+    --guia-buho-ancho: 5.5rem;
+
+    --guia-duracion: 0.25s;
+}
+
+/* ---------- Contenedor ---------- */
+.guia-buho,
+.guia-buho * {
+    box-sizing: border-box;
+}
+
+.guia-buho {
+    position: fixed;
+    inset: 0;
+    z-index: var(--guia-z);
+    font-family: var(--guia-fuente);
+    color: var(--guia-texto);
+}
+
+/* Captura los clics para que no se toque la página mientras dura la guía */
+.guia-buho__capa {
+    position: fixed;
+    inset: 0;
+    background: transparent;
+}
+
+.guia-buho__capa--oscura {
+    background: var(--guia-capa);
+}
+
+/* Recorte alrededor del elemento: la sombra gigante oscurece todo lo demás */
+.guia-buho__resalte {
+    position: fixed;
+    pointer-events: none;
+    border: var(--guia-resalte-grosor) solid var(--guia-resalte);
+    border-radius: var(--guia-resalte-radio);
+    box-shadow: 0 0 0 200vmax var(--guia-capa);
+}
+
+.guia-buho__resalte[hidden] {
+    display: none;
+}
+
+/* ---------- Globo ---------- */
+.guia-buho__globo {
+    position: fixed;
+    width: min(var(--guia-ancho), calc(100vw - 2rem));
+    max-height: calc(100vh - 1.5rem);
+    overflow-y: auto;
+    padding: 1.25rem;
+    background: var(--guia-fondo);
+    color: var(--guia-texto);
+    border: 0.1875rem solid var(--guia-borde);
+    border-radius: var(--guia-radio);
+    box-shadow: var(--guia-sombra);
+    animation: guia-buho-entrada var(--guia-duracion) ease-out;
+}
+
+.guia-buho__globo:focus {
+    outline: none;
+}
+
+.guia-buho__globo--base {
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    top: auto;
+    width: auto;
+    max-height: 62vh;
+}
+
+.guia-buho__globo--base-arriba {
+    top: 0.75rem;
+    bottom: auto;
+}
+
+.guia-buho__fila {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.guia-buho__buho {
+    flex: 0 0 auto;
+    width: var(--guia-buho-ancho);
+    height: auto;
+    animation: guia-buho-vuelo 2.6s ease-in-out infinite;
+}
+
+.guia-buho__cuerpo {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.guia-buho__vivo[hidden],
+.guia-buho__confirmacion[hidden] {
+    display: none;
+}
+
+.guia-buho__paso {
+    margin: 0 0 0.25rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--guia-primario);
+}
+
+.guia-buho__titulo {
+    margin: 0 0 0.5rem;
+    font-size: var(--guia-tam-titulo);
+    line-height: 1.25;
+    font-weight: 700;
+    color: var(--guia-titulo);
+}
+
+.guia-buho__texto {
+    margin: 0;
+    font-size: var(--guia-tam-texto);
+    line-height: 1.55;
+}
+
+.guia-buho__confirmar-titulo {
+    margin: 0 0 0.5rem;
+    font-size: var(--guia-tam-titulo);
+    line-height: 1.25;
+    font-weight: 700;
+    color: var(--guia-titulo);
+}
+
+/* ---------- Botones ---------- */
+.guia-buho__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+}
+
+.guia-buho__acciones[hidden] {
+    display: none;
+}
+
+.guia-buho__boton {
+    min-width: 3.25rem;
+    min-height: var(--guia-alto-boton);
+    padding: 0.5rem 1.25rem;
+    font: inherit;
+    font-size: var(--guia-tam-boton);
+    font-weight: 700;
+    line-height: 1.2;
+    cursor: pointer;
+    border: 0.1875rem solid transparent;
+    border-radius: 0.75rem;
+}
+
+.guia-buho__boton[hidden] {
+    display: none;
+}
+
+.guia-buho__boton--primario {
+    flex: 1 1 auto;
+    background: var(--guia-primario);
+    color: var(--guia-primario-texto);
+    border-color: var(--guia-primario);
+}
+
+.guia-buho__boton--primario:hover {
+    background: var(--guia-primario-hover);
+    border-color: var(--guia-primario-hover);
+}
+
+.guia-buho__boton--secundario {
+    background: var(--guia-secundario-fondo);
+    color: var(--guia-secundario-texto);
+    border-color: var(--guia-secundario-borde);
+}
+
+.guia-buho__boton--secundario:hover {
+    background: #e8f1fb;
+}
+
+.guia-buho__boton--texto {
+    background: transparent;
+    color: var(--guia-secundario-texto);
+    text-decoration: underline;
+    text-underline-offset: 0.25rem;
+}
+
+.guia-buho__boton--texto:hover {
+    background: #e8f1fb;
+}
+
+/* ---------- Foco visible y grueso ---------- */
+.guia-buho__boton:focus-visible,
+.guia-buho-reabrir:focus-visible {
+    outline: var(--guia-foco-grosor) solid var(--guia-foco);
+    outline-offset: 0.1875rem;
+    box-shadow: 0 0 0 0.1875rem #ffffff;
+}
+
+/* ---------- Botón «Ver la guía otra vez» ---------- */
+.guia-buho-reabrir {
+    position: fixed;
+    bottom: 1.25rem;
+    right: 6.5rem;               /* a la izquierda del botón de configuración del simulador */
+    z-index: 999;                /* por debajo del panel de configuración (10000) */
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: var(--guia-alto-boton);
+    padding: 0.375rem 1.125rem 0.375rem 0.625rem;
+    font-family: var(--guia-fuente);
+    font-size: var(--guia-tam-boton);
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--guia-secundario-texto);
+    background: var(--guia-fondo);
+    border: 0.1875rem solid var(--guia-borde);
+    border-radius: 999px;
+    box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+}
+
+.guia-buho-reabrir:hover {
+    background: #e8f1fb;
+}
+
+.guia-buho-reabrir__buho {
+    width: 2.25rem;
+    height: auto;
+}
+
+/* ---------- Solo para lectores de pantalla ---------- */
+.guia-buho__solo-lectores {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ---------- Animaciones (desactivadas con prefers-reduced-motion) ---------- */
+@keyframes guia-buho-entrada {
+    from { opacity: 0; transform: translateY(0.5rem); }
+    to   { opacity: 1; transform: none; }
+}
+
+@keyframes guia-buho-vuelo {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50%      { transform: translateY(-0.25rem) rotate(-2deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .guia-buho__globo,
+    .guia-buho__buho {
+        animation: none !important;
+    }
+
+    .guia-buho *,
+    .guia-buho-reabrir {
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* ---------- Pantallas angostas ---------- */
+@media (max-width: 600px) {
+    :root {
+        --guia-buho-ancho: 3.75rem;
+        --guia-tam-titulo: 1.3125rem;
+    }
+
+    .guia-buho__globo {
+        padding: 1rem;
+    }
+
+    .guia-buho__boton {
+        flex: 1 1 auto;
+    }
+
+    .guia-buho-reabrir {
+        right: 5rem;
+        bottom: 1rem;
+    }
+}
+
+/* ---------- Modo de alto contraste del sistema ---------- */
+@media (forced-colors: active) {
+    .guia-buho__globo,
+    .guia-buho__boton,
+    .guia-buho-reabrir {
+        border: 0.1875rem solid CanvasText;
+    }
+
+    .guia-buho__resalte {
+        border-color: Highlight;
+    }
+
+    .guia-buho__boton:focus-visible,
+    .guia-buho-reabrir:focus-visible {
+        outline-color: Highlight;
+    }
+}

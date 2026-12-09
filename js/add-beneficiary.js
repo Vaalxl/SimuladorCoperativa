@@ -1,3 +1,16 @@
+function limpiarStorageConservandoGuia() {
+    // Limpia la sesión pero conserva las claves de la guía de bienvenida (guiaBuho:*),
+    // para que no vuelva a salir en cada inicio de sesión.
+    var conservar = {};
+    try {
+        Object.keys(localStorage).forEach(function (k) {
+            if (k.indexOf('guiaBuho:') === 0) { conservar[k] = localStorage.getItem(k); }
+        });
+    } catch (e) { /* sin localStorage */ }
+    localStorage.clear();
+    Object.keys(conservar).forEach(function (k) { localStorage.setItem(k, conservar[k]); });
+}
+
 document.addEventListener('DOMContentLoaded', function() {
     // Verificar autenticación
     if (localStorage.getItem('isAuthenticated') !== 'true') {
@@ -1060,7 +1073,7 @@ document.addEventListener('DOMContentLoaded', function() {
         logoutButton.addEventListener('click', function(e) {
             e.preventDefault();
             e.stopPropagation();
-            localStorage.clear();
+            limpiarStorageConservandoGuia();
             sessionStorage.clear();
             window.location.replace('../index.html');
         });

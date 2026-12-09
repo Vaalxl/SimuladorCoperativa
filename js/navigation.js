@@ -1,3 +1,16 @@
+function limpiarStorageConservandoGuia() {
+    // Limpia la sesión pero conserva las claves de la guía de bienvenida (guiaBuho:*),
+    // para que no vuelva a salir en cada inicio de sesión.
+    var conservar = {};
+    try {
+        Object.keys(localStorage).forEach(function (k) {
+            if (k.indexOf('guiaBuho:') === 0) { conservar[k] = localStorage.getItem(k); }
+        });
+    } catch (e) { /* sin localStorage */ }
+    localStorage.clear();
+    Object.keys(conservar).forEach(function (k) { localStorage.setItem(k, conservar[k]); });
+}
+
 document.addEventListener('DOMContentLoaded', function() {
     // Obtener la ruta actual
     const currentPath = window.location.pathname;
@@ -77,8 +90,8 @@ document.addEventListener('DOMContentLoaded', function() {
             e.preventDefault();
             e.stopPropagation(); // Detener la propagación del evento
             
-            // Limpiar todos los datos de la sesión
-            localStorage.clear();
+            // Limpiar todos los datos de la sesión (conserva la preferencia de la guía)
+            limpiarStorageConservandoGuia();
             
             // Redirigir al login
             window.location.replace('../index.html');
