@@ -1,0 +1,106 @@
+/* ==========================================================================
+   Velo con recorte (spotlight) de las guías (componente GuiaVelo, js/guia-velo.js)
+   --------------------------------------------------------------------------
+   Valores finales de la spec v9 de Rin (§2 de valores-finales-len-v9.md; A22, A22+, N9), aprobados por
+   Daniel el 9 dic 2026. Activo en todas las pantallas con guía (login y banca).
+   Decisión de Daniel (9 dic, 8:01 a. m.): el velo BLOQUEA los clics fuera del recorte (capa de
+   captura de 4 franjas). La spec decía «solo visual»; ver LEEME.
+   Apilado: velo < indicador / botón de ayuda < globo de la guía, como en la spec v9 (998 < 999 < 100000).
+   DESVÍO (Len, 9 dic): con 998 el encabezado de la banca (.header, z 1000) y el ⚙ (z 1000) quedaban POR ENCIMA del
+   velo, sin oscurecer (en la maqueta de Rin toda la guía cuelga de una raíz con z 2147483000, así que no se ve).
+   Se mantiene el orden relativo y se sube todo por encima de la página: velo 99998; el botón de ayuda pasa de
+   999 a 99999 solo mientras hay velo (html.guia-velo-activo / -saliendo), para no tapar el panel de
+   configuración (10000) el resto del tiempo; globo 100000.
+   ========================================================================== */
+:root {
+    --guia-velo-color: rgb(1 29 59 / .65);                       /* #011d3b al 65 % */
+    --guia-velo-radio: 18px;                                     /* por defecto; cada objetivo usa su radio × zoom + margen (N9) */
+    --guia-velo-margen: 8px;                                     /* 4 px en el lado que choca con otro control (N9) */
+    --guia-velo-duracion: 400ms;                                 /* movimiento del recorte entre pasos */
+    --guia-velo-ease: cubic-bezier(.2, 0, 0, 1);
+    --guia-velo-z: 99998;                                        /* ver «Apilado» abajo: 998 en la spec v9 */
+    --guia-velo-aro: 0 0 0 3px #023974, 0 0 0 7px #ffd23f;       /* aro: 3 px hacia la tarjeta + 4 px hacia el velo */
+    --guia-velo-halo: 0 0 14px 4px rgb(255 210 63 / .55);
+    --guia-velo-halo-pulso: 0 0 22px 10px rgb(255 210 63 / .80);
+    --guia-velo-pulso: 900ms cubic-bezier(.4, 0, .2, 1);         /* × 2, luego quieto */
+    --guia-velo-entra: 320ms cubic-bezier(0, 0, .2, 1);          /* opacidad 0 → 1 */
+    --guia-velo-sale: 240ms cubic-bezier(.4, 0, 1, 1);           /* al cerrar y al terminar */
+}
+
+html.guia-velo-activo,
+html.guia-velo-saliendo { --guia-indicador-z: 99999; }
+
+.guia-velo {
+    position: fixed;
+    inset: 0;
+    z-index: var(--guia-velo-z);
+    overflow: hidden;
+    pointer-events: none;            /* el dibujo no capta nada; lo que bloquea es .guia-velo__captura */
+    opacity: 0;
+    transition: opacity var(--guia-velo-sale);
+}
+.guia-velo--visible {
+    opacity: 1;
+    transition: opacity var(--guia-velo-entra);
+}
+
+.guia-velo__recorte {
+    position: fixed;
+    left: 0;
+    top: 0;
+    box-sizing: border-box;
+    border-radius: var(--guia-velo-radio);
+    box-shadow: var(--guia-velo-aro), 0 0 0 200vmax var(--guia-velo-color);   /* aro + velo en un solo elemento */
+    pointer-events: none;
+    transition: transform var(--guia-velo-duracion) var(--guia-velo-ease),
+                width var(--guia-velo-duracion) var(--guia-velo-ease),
+                height var(--guia-velo-duracion) var(--guia-velo-ease),
+                border-radius var(--guia-velo-duracion) var(--guia-velo-ease);
+}
+.guia-velo__recorte--sin-mover { transition: none; }
+/* Paso sin objetivo (bienvenida de la banca): velo entero, sin aro */
+.guia-velo--cubre .guia-velo__recorte { box-shadow: 0 0 0 200vmax var(--guia-velo-color); }
+.guia-velo--cubre .guia-velo__recorte::after { display: none; }
+
+/* Halo amarillo suave: 2 pulsos de 900 ms al llegar (retraso 320 ms la 1.ª vez, 400 ms al mover) y luego quieto */
+.guia-velo__recorte::after {
+    content: "";
+    position: absolute;
+    inset: -7px;
+    border-radius: calc(var(--guia-velo-radio-actual, var(--guia-velo-radio)) + 7px);
+    box-shadow: var(--guia-velo-halo);
+}
+.guia-velo__recorte--pulsa::after {
+    animation: guia-velo-pulso var(--guia-velo-pulso) var(--guia-velo-pulso-retraso, 400ms) 2 both;
+}
+@keyframes guia-velo-pulso {
+    0%, 100% { box-shadow: var(--guia-velo-halo); }
+    50% { box-shadow: var(--guia-velo-halo-pulso); }
+}
+
+/* Capa de captura: 4 franjas transparentes alrededor del hueco. Un clic fuera no hace nada. */
+.guia-velo__captura { position: fixed; inset: 0; pointer-events: none; }
+.guia-velo__franja {
+    position: fixed;
+    pointer-events: auto;
+    background: transparent;
+    cursor: default;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Sobre el velo: globo con filo blanco de 2 px y sombra más honda; Ludo con contorno blanco (pegatina) */
+html.guia-velo-activo .guia-buho:not(.guia-buho--libre) .guia-buho__globo,
+html.guia-velo-activo .guia-buho--libre .guia-buho__tarjeta {
+    box-shadow: 0 0 0 2px #ffffff, 0 16px 40px rgba(0, 8, 20, .55);
+}
+html.guia-velo-activo .guia-buho__globo .ludo,
+html.guia-velo-activo .guia-buho-indicador .ludo {
+    filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 6px 10px rgba(0, 8, 20, .45));
+}
+
+/* Movimiento reducido: fundido de opacidad de 150 ms lineal, el recorte salta, sin pulsos */
+@media (prefers-reduced-motion: reduce) {
+    .guia-velo, .guia-velo--visible { transition: opacity 150ms linear; }
+    .guia-velo__recorte { transition: none; }
+    .guia-velo__recorte--pulsa::after { animation: none; }
+}
